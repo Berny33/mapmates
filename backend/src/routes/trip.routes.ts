@@ -18,6 +18,7 @@ import {
   createProposalSchema,
   proposalParamsSchema,
   proposalVoteParamsSchema,
+  proposalResolutionSchema,
   proposalVoteSchema,
 } from '../validators/proposal.validators.js';
 import { createTripSchema } from '../validators/trip.validators.js';
@@ -63,6 +64,19 @@ router.post(
   validate(proposalVoteParamsSchema, 'params'),
   validate(proposalVoteSchema),
   proposalController.vote,
+);
+
+router.post(
+  '/:tripId/proposals/:proposalId/close',
+  validate(proposalVoteParamsSchema, 'params'),
+  proposalController.closeVoting,
+);
+
+router.post(
+  '/:tripId/proposals/:proposalId/resolve',
+  validate(proposalVoteParamsSchema, 'params'),
+  validate(proposalResolutionSchema),
+  proposalController.resolveTie,
 );
 
 router

@@ -11,6 +11,7 @@ import type {
 import { AppError } from '../utils/AppError.js';
 import type {
   CreateProposalInput,
+  ProposalResolutionInput,
   ProposalVoteInput,
 } from '../validators/proposal.validators.js';
 
@@ -34,8 +35,12 @@ interface OverlapRow {
 }
 
 interface ProposalVotingRow {
+  id: string;
   status: ProposalStatus;
   votingOpen: boolean;
+  day: string;
+  startTime: string;
+  endTime: string;
 }
 
 interface VoteCountsRow {
@@ -277,7 +282,11 @@ export const proposalModel = {
     proposalId: string,
   ): Promise<ProposalVotingRow | undefined> {
     const { rows } = await client.query<ProposalVotingRow>(
-      `SELECT status,
+      `SELECT id,
+              status,
+              day::text AS day,
+              to_char(start_time, 'HH24:MI') AS "startTime",
+              to_char(end_time, 'HH24:MI') AS "endTime",
               voting_deadline > clock_timestamp() AS "votingOpen"
          FROM proposals
         WHERE trip_id = $1
@@ -354,34 +363,73 @@ async function closeExpiredProposals(
   tripId: string,
   model: typeof proposalModel,
 ): Promise<void> {
-  const expiredProposals = await model.findExpiredOpenForUpdate(
-    client,
-    tripId,
-  );
+  await model.findTripForUpdate(client, tripId);
+  const expiredProposals = await model.findExpiredOpenForUpdate(client, tripId);
 
   for (const proposal of expiredProposals) {
-    const { forVotes, againstVotes } = await model.countVotes(
-      client,
-      proposal.id,
-    );
-    let status: ProposalStatus;
+    const status = await getClosedStatus(client, tripId, proposal, model);
+    await model.updateStatus(client, proposal.id, status);
+  }
+}
 
-    if (forVotes > againstVotes) {
-      const overlaps = await model.hasApprovedOverlap(
-        client,
-        tripId,
-        proposal.day,
-        proposal.startTime,
-        proposal.endTime,
-      );
-      status = overlaps ? 'rejected_conflict' : 'approved';
-    } else if (forVotes < againstVotes) {
-      status = 'rejected';
-    } else {
-      status = 'tied';
+async function getClosedStatus(
+  client: PoolClient,
+  tripId: string,
+  proposal: ExpiredProposalRow,
+  model: typeof proposalModel,
+): Promise<ProposalStatus> {
+  const { forVotes, againstVotes } = await model.countVotes(
+    client,
+    proposal.id,
+  );
+
+  if (forVotes > againstVotes) {
+    const overlaps = await model.hasApprovedOverlap(
+      client,
+      tripId,
+      proposal.day,
+      proposal.startTime,
+      proposal.endTime,
+    );
+    return overlaps ? 'rejected_conflict' : 'approved';
+  }
+
+  return forVotes < againstVotes ? 'rejected' : 'tied';
+}
+
+async function withOrganizerTrip<T>(
+  userId: string,
+  tripId: string,
+  model: typeof proposalModel,
+  operation: (client: PoolClient) => Promise<T>,
+): Promise<T> {
+  const client = await pool.connect();
+
+  try {
+    await client.query('BEGIN');
+
+    const trip = await model.findTripForUpdate(client, tripId);
+    if (!trip) {
+      throw new AppError(404, 'NOT_FOUND', 'Trip not found');
     }
 
-    await model.updateStatus(client, proposal.id, status);
+    const membership = await model.findMemberRole(client, tripId, userId);
+    if (membership.role !== 'organizer') {
+      throw new AppError(
+        403,
+        'FORBIDDEN',
+        'Only the trip organizer can manage voting',
+      );
+    }
+
+    const result = await operation(client);
+    await client.query('COMMIT');
+    return result;
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
   }
 }
 
@@ -536,6 +584,7 @@ export function createProposalService({
       try {
         await client.query('BEGIN');
 
+        await proposalModel.findTripForUpdate(client, tripId);
         const proposal = await proposalModel.findForVoting(
           client,
           tripId,
@@ -558,7 +607,7 @@ export function createProposalService({
           );
         }
 
-        if (proposal.status !== 'open' || !proposal.votingOpen) {
+        if (proposal.status !== 'open') {
           throw new AppError(
             409,
             'VOTING_CLOSED',
@@ -566,34 +615,161 @@ export function createProposalService({
           );
         }
 
-        const currentVote = await proposalModel.findVote(
-          client,
-          proposalId,
-          userId,
-        );
-        let userVote: ProposalVoteValue | null = input.value;
-        if (currentVote === input.value) {
-          await proposalModel.deleteVote(client, proposalId, userId);
-          userVote = null;
+        if (!proposal.votingOpen) {
+          const status = await getClosedStatus(
+            client,
+            tripId,
+            proposal,
+            proposalModel,
+          );
+          await proposalModel.updateStatus(client, proposalId, status);
         } else {
-          await proposalModel.upsertVote(
+          const currentVote = await proposalModel.findVote(
             client,
             proposalId,
             userId,
-            userVote,
           );
+          let userVote: ProposalVoteValue | null = input.value;
+          if (currentVote === input.value) {
+            await proposalModel.deleteVote(client, proposalId, userId);
+            userVote = null;
+          } else {
+            await proposalModel.upsertVote(
+              client,
+              proposalId,
+              userId,
+              userVote,
+            );
+          }
+
+          const counts = await proposalModel.countVotes(client, proposalId);
+          await client.query('COMMIT');
+
+          return { proposalId, ...counts, userVote };
         }
 
-        const counts = await proposalModel.countVotes(client, proposalId);
         await client.query('COMMIT');
-
-        return { proposalId, ...counts, userVote };
       } catch (error) {
         await client.query('ROLLBACK');
         throw error;
       } finally {
         client.release();
       }
+
+      throw new AppError(
+        409,
+        'VOTING_CLOSED',
+        'Voting is closed for this proposal',
+      );
+    },
+
+    async closeVoting(
+      userId: string,
+      tripId: string,
+      proposalId: string,
+    ): Promise<{ proposalId: string; status: ProposalStatus }> {
+      return withOrganizerTrip(
+        userId,
+        tripId,
+        proposalModel,
+        async (client) => {
+          const proposal = await proposalModel.findForVoting(
+            client,
+            tripId,
+            proposalId,
+          );
+          if (!proposal) {
+            throw new AppError(404, 'NOT_FOUND', 'Proposal not found');
+          }
+          if (proposal.status !== 'open') {
+            throw new AppError(
+              409,
+              'VOTING_CLOSED',
+              'Voting is closed for this proposal',
+            );
+          }
+
+          const status = await getClosedStatus(
+            client,
+            tripId,
+            proposal,
+            proposalModel,
+          );
+          await proposalModel.updateStatus(client, proposalId, status);
+          return { proposalId, status };
+        },
+      );
+    },
+
+    async resolveTie(
+      userId: string,
+      tripId: string,
+      proposalId: string,
+      input: ProposalResolutionInput,
+    ): Promise<{ proposalId: string; status: ProposalStatus }> {
+      const result = await withOrganizerTrip(
+        userId,
+        tripId,
+        proposalModel,
+        async (client) => {
+          const proposal = await proposalModel.findForVoting(
+            client,
+            tripId,
+            proposalId,
+          );
+          if (!proposal) {
+            throw new AppError(404, 'NOT_FOUND', 'Proposal not found');
+          }
+
+          let currentStatus = proposal.status;
+          if (currentStatus === 'open') {
+            if (proposal.votingOpen) {
+              throw new AppError(
+                409,
+                'PROPOSAL_NOT_TIED',
+                'Only tied proposals can be resolved',
+              );
+            }
+
+            currentStatus = await getClosedStatus(
+              client,
+              tripId,
+              proposal,
+              proposalModel,
+            );
+            await proposalModel.updateStatus(client, proposalId, currentStatus);
+          }
+
+          if (currentStatus !== 'tied') {
+            return { proposalId, status: currentStatus, resolved: false };
+          }
+
+          let status: ProposalStatus = 'rejected';
+          if (input.decision === 'approve') {
+            const overlaps = await proposalModel.hasApprovedOverlap(
+              client,
+              tripId,
+              proposal.day,
+              proposal.startTime,
+              proposal.endTime,
+            );
+            status = overlaps ? 'rejected_conflict' : 'approved';
+          }
+
+          await proposalModel.updateStatus(client, proposalId, status);
+          return { proposalId, status, resolved: true };
+        },
+      );
+
+      if (!result.resolved) {
+        throw new AppError(
+          409,
+          'PROPOSAL_NOT_TIED',
+          'Only tied proposals can be resolved',
+        );
+      }
+
+      return { proposalId, status: result.status };
     },
   };
 }

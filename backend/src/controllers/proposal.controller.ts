@@ -61,5 +61,26 @@ export function createProposalController(proposalService: ProposalService) {
 
       res.status(200).json(result);
     },
+
+    async closeVoting(req: Request, res: Response): Promise<void> {
+      const result = await proposalService.closeVoting(
+        getAuthenticatedUserId(req),
+        getTripId(req),
+        getProposalId(req),
+      );
+
+      res.status(200).json(result);
+    },
+
+    async resolveTie(req: Request, res: Response): Promise<void> {
+      const result = await proposalService.resolveTie(
+        getAuthenticatedUserId(req),
+        getTripId(req),
+        getProposalId(req),
+        req.body,
+      );
+
+      res.status(200).json(result);
+    },
   };
 }
