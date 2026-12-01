@@ -26,6 +26,10 @@ export const proposalVoteSchema = z.object({
   value: z.enum(['for', 'against']),
 });
 
+export const proposalResolutionSchema = z.object({
+  decision: z.enum(['approve', 'reject']),
+});
+
 export const placeSearchSchema = z.object({
   q: z.string().trim().min(2).max(100),
 });
@@ -49,3 +53,4 @@ export const createProposalSchema = z
 
 export type CreateProposalInput = z.infer<typeof createProposalSchema>;
 export type ProposalVoteInput = z.infer<typeof proposalVoteSchema>;
+export type ProposalResolutionInput = z.infer<typeof proposalResolutionSchema>;
