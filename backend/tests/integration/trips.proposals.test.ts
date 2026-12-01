@@ -462,6 +462,10 @@ describe('proposal voting (US-09)', () => {
       .post(proposalPath(trip.id))
       .send({ ...validProposal, placeName: 'Expired proposal' })
       .expect(201);
+    await member
+      .post(proposalVotePath(trip.id, expiredProposal.body.id))
+      .send({ value: 'for' })
+      .expect(200);
     await pool.query(
       `UPDATE proposals
           SET voting_deadline = now() - interval '1 minute'
@@ -471,7 +475,214 @@ describe('proposal voting (US-09)', () => {
 
     await member
       .post(proposalVotePath(trip.id, expiredProposal.body.id))
-      .send({ value: 'for' })
+      .send({ value: 'against' })
       .expect(409);
+
+    const { rows } = await pool.query<{ status: string }>(
+      'SELECT status FROM proposals WHERE id = $1',
+      [expiredProposal.body.id],
+    );
+    expect(rows[0].status).toBe('approved');
+  });
+});
+
+describe('proposal voting closure (US-11)', () => {
+  const closePath = (tripId: string, proposalId: string) =>
+    `${proposalPath(tripId)}/${proposalId}/close`;
+  const resolvePath = (tripId: string, proposalId: string) =>
+    `${proposalPath(tripId)}/${proposalId}/resolve`;
+
+  it('closes voting early using vote counts and rejects schedule conflicts [BR-04, BR-11]', async () => {
+    const organizer = await loginAs();
+    const trip = await createTrip(organizer);
+    const createProposal = async (
+      placeName: string,
+      overrides: Record<string, unknown> = {},
+    ) =>
+      organizer
+        .post(proposalPath(trip.id))
+        .send({ ...validProposal, placeName, ...overrides })
+        .expect(201);
+    const vote = async (proposalId: string, value: 'for' | 'against') =>
+      organizer
+        .post(proposalVotePath(trip.id, proposalId))
+        .send({ value })
+        .expect(200);
+
+    const existingApproved = await createProposal('Existing activity');
+    const conflictingWinner = await createProposal('Conflicting winner');
+    const winningProposal = await createProposal('Winning proposal', {
+      startTime: '13:00',
+      endTime: '14:00',
+    });
+    const losingProposal = await createProposal('Losing proposal', {
+      startTime: '15:00',
+      endTime: '16:00',
+    });
+    const tiedProposal = await createProposal('Tied proposal', {
+      startTime: '17:00',
+      endTime: '18:00',
+    });
+
+    await pool.query("UPDATE proposals SET status = 'approved' WHERE id = $1", [
+      existingApproved.body.id,
+    ]);
+    await vote(conflictingWinner.body.id, 'for');
+    await vote(winningProposal.body.id, 'for');
+    await vote(losingProposal.body.id, 'against');
+
+    await organizer
+      .post(closePath(trip.id, conflictingWinner.body.id))
+      .expect(200, {
+        proposalId: conflictingWinner.body.id,
+        status: 'rejected_conflict',
+      });
+    await organizer
+      .post(closePath(trip.id, winningProposal.body.id))
+      .expect(200, {
+        proposalId: winningProposal.body.id,
+        status: 'approved',
+      });
+    await organizer
+      .post(closePath(trip.id, losingProposal.body.id))
+      .expect(200, {
+        proposalId: losingProposal.body.id,
+        status: 'rejected',
+      });
+    await organizer.post(closePath(trip.id, tiedProposal.body.id)).expect(200, {
+      proposalId: tiedProposal.body.id,
+      status: 'tied',
+    });
+
+    const itinerary = await organizer
+      .get(`/api/trips/${trip.id}/itinerary`)
+      .expect(200);
+    expect(itinerary.body).toContainEqual(
+      expect.objectContaining({ id: winningProposal.body.id }),
+    );
+    expect(itinerary.body).not.toContainEqual(
+      expect.objectContaining({ id: conflictingWinner.body.id }),
+    );
+  });
+
+  it('lets the organizer approve or reject ties and checks for conflicts [BR-04, BR-11]', async () => {
+    const organizer = await loginAs();
+    const trip = await createTrip(organizer);
+    const createProposal = async (
+      placeName: string,
+      overrides: Record<string, unknown> = {},
+    ) =>
+      organizer
+        .post(proposalPath(trip.id))
+        .send({ ...validProposal, placeName, ...overrides })
+        .expect(201);
+
+    const existingApproved = await createProposal('Existing activity');
+    const conflictingTie = await createProposal('Conflicting tie');
+    const approvedTie = await createProposal('Approved tie', {
+      startTime: '13:00',
+      endTime: '14:00',
+    });
+    const rejectedTie = await createProposal('Rejected tie', {
+      startTime: '15:00',
+      endTime: '16:00',
+    });
+    const expiredTie = await createProposal('Expired tie', {
+      startTime: '17:00',
+      endTime: '18:00',
+    });
+    await pool.query("UPDATE proposals SET status = 'approved' WHERE id = $1", [
+      existingApproved.body.id,
+    ]);
+
+    for (const proposal of [conflictingTie, approvedTie, rejectedTie]) {
+      await organizer.post(closePath(trip.id, proposal.body.id)).expect(200, {
+        proposalId: proposal.body.id,
+        status: 'tied',
+      });
+    }
+
+    await organizer
+      .post(resolvePath(trip.id, approvedTie.body.id))
+      .send({ decision: 'approve' })
+      .expect(200, { proposalId: approvedTie.body.id, status: 'approved' });
+    await organizer
+      .post(resolvePath(trip.id, rejectedTie.body.id))
+      .send({ decision: 'reject' })
+      .expect(200, { proposalId: rejectedTie.body.id, status: 'rejected' });
+    await organizer
+      .post(resolvePath(trip.id, conflictingTie.body.id))
+      .send({ decision: 'approve' })
+      .expect(200, {
+        proposalId: conflictingTie.body.id,
+        status: 'rejected_conflict',
+      });
+    await pool.query(
+      `UPDATE proposals
+          SET voting_deadline = now() - interval '1 minute'
+        WHERE id = $1`,
+      [expiredTie.body.id],
+    );
+    await organizer
+      .post(resolvePath(trip.id, expiredTie.body.id))
+      .send({ decision: 'approve' })
+      .expect(200, { proposalId: expiredTie.body.id, status: 'approved' });
+
+    const itinerary = await organizer
+      .get(`/api/trips/${trip.id}/itinerary`)
+      .expect(200);
+    expect(itinerary.body).toContainEqual(
+      expect.objectContaining({ id: approvedTie.body.id }),
+    );
+    expect(itinerary.body).toContainEqual(
+      expect.objectContaining({ id: expiredTie.body.id }),
+    );
+    expect(itinerary.body).not.toContainEqual(
+      expect.objectContaining({ id: conflictingTie.body.id }),
+    );
+  });
+
+  it('restricts closure and resolution to organizers and validates proposal state [ST-03, ST-06, ST-09]', async () => {
+    const organizer = await loginAs();
+    const member = await loginAs(
+      buildUser({ name: 'Luis', email: 'luis@example.com' }),
+    );
+    const trip = await createTrip(organizer);
+    const memberUser = await member.get('/api/auth/me').expect(200);
+    await pool.query(
+      `INSERT INTO trip_members (trip_id, user_id, role)
+       VALUES ($1, $2, 'member')`,
+      [trip.id, memberUser.body.id],
+    );
+    const proposal = await organizer
+      .post(proposalPath(trip.id))
+      .send(validProposal)
+      .expect(201);
+
+    await request(app).post(closePath(trip.id, proposal.body.id)).expect(401);
+    await member.post(closePath(trip.id, proposal.body.id)).expect(403);
+    await member
+      .post(resolvePath(trip.id, proposal.body.id))
+      .send({ decision: 'approve' })
+      .expect(403);
+    await organizer
+      .post(closePath('not-a-uuid', proposal.body.id))
+      .expect(400);
+    await organizer
+      .post(closePath(trip.id, 'not-a-uuid'))
+      .expect(400);
+    await organizer.post(closePath(randomUUID(), proposal.body.id)).expect(404);
+    await organizer.post(closePath(trip.id, randomUUID())).expect(404);
+    await organizer
+      .post(resolvePath(trip.id, proposal.body.id))
+      .send({ decision: 'approve' })
+      .expect(409);
+    await organizer
+      .post(resolvePath(trip.id, proposal.body.id))
+      .send({ decision: 'accept' })
+      .expect(400);
+
+    await organizer.post(closePath(trip.id, proposal.body.id)).expect(200);
+    await organizer.post(closePath(trip.id, proposal.body.id)).expect(409);
   });
 });
