@@ -297,6 +297,37 @@ function renderProposals(proposals) {
       item.appendChild(closed);
     }
 
+    if (trip.role === 'organizer') {
+      const actions = document.createElement('div');
+      actions.className = 'proposal-vote-actions';
+
+      if (proposal.status === 'open') {
+        const closeButton = document.createElement('button');
+        closeButton.className = 'button button-secondary';
+        closeButton.type = 'button';
+        closeButton.textContent = 'Close voting';
+        closeButton.addEventListener('click', () =>
+          performOrganizerAction(proposal.id, 'close'),
+        );
+        actions.appendChild(closeButton);
+      } else if (proposal.status === 'tied') {
+        ['approve', 'reject'].forEach((decision) => {
+          const button = document.createElement('button');
+          button.className = 'button button-secondary';
+          button.type = 'button';
+          button.textContent = `${decision[0].toUpperCase()}${decision.slice(1)} tie`;
+          button.addEventListener('click', () =>
+            performOrganizerAction(proposal.id, 'resolve', decision),
+          );
+          actions.appendChild(button);
+        });
+      }
+
+      if (actions.childElementCount > 0) {
+        item.appendChild(actions);
+      }
+    }
+
     proposalFeed.appendChild(item);
   });
 }
@@ -430,6 +461,52 @@ async function castVote(proposalId, value) {
       await loadApprovedActivities();
     }
     showStatus(proposalsStatus, message, 'error');
+  } finally {
+    proposalFeed.querySelectorAll('button').forEach((button) => {
+      button.disabled = false;
+    });
+  }
+}
+
+async function performOrganizerAction(proposalId, action, decision) {
+  proposalFeed.querySelectorAll('button').forEach((button) => {
+    button.disabled = true;
+  });
+
+  const options = { method: 'POST' };
+  if (decision) {
+    options.body = JSON.stringify({ decision });
+  }
+
+  try {
+    const result = await requestJson(
+      `/trips/${encodeURIComponent(tripId)}/proposals/${encodeURIComponent(
+        proposalId,
+      )}/${action}`,
+      options,
+    );
+    await loadProposals();
+    await loadApprovedActivities();
+    showStatus(
+      proposalsStatus,
+      `Proposal status: ${getProposalStatusLabel(result.status, false)}.`,
+      'success',
+    );
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) {
+      redirectToLogin(`/trip.html?id=${encodeURIComponent(tripId)}`);
+      return;
+    }
+
+    if (error instanceof ApiError && error.status === 409) {
+      await loadProposals();
+      await loadApprovedActivities();
+    }
+    showStatus(
+      proposalsStatus,
+      error instanceof Error ? error.message : 'Unable to update the proposal.',
+      'error',
+    );
   } finally {
     proposalFeed.querySelectorAll('button').forEach((button) => {
       button.disabled = false;
