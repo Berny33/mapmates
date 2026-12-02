@@ -1,4 +1,5 @@
 # MapMates
+[![CI](https://github.com/Berny33/mapmates/actions/workflows/ci.yml/badge.svg)](https://github.com/Berny33/mapmates/actions/workflows/ci.yml) 
 
 Web platform to plan trips together or alone: propose places and activities, vote on them and see the resulting itinerary day by day on an interactive map.
 
