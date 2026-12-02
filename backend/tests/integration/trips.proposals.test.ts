@@ -78,6 +78,52 @@ describe('trip proposals (US-08)', () => {
     );
   });
 
+  it('orders approved itinerary activities by day and start time [FR-17]', async () => {
+    const organizer = await loginAs();
+    const trip = await createTrip(organizer, { type: 'solo' });
+
+    await organizer
+      .post(proposalPath(trip.id))
+      .send({
+        ...validProposal,
+        placeName: 'Later activity',
+        day: '2026-12-03',
+        startTime: '15:00',
+        endTime: '16:00',
+      })
+      .expect(201);
+    await organizer
+      .post(proposalPath(trip.id))
+      .send({
+        ...validProposal,
+        placeName: 'Second activity',
+        day: '2026-12-02',
+        startTime: '13:00',
+        endTime: '14:00',
+      })
+      .expect(201);
+    await organizer
+      .post(proposalPath(trip.id))
+      .send({
+        ...validProposal,
+        placeName: 'First activity',
+        day: '2026-12-02',
+        startTime: '09:00',
+        endTime: '10:00',
+      })
+      .expect(201);
+
+    const response = await organizer
+      .get(`/api/trips/${trip.id}/itinerary`)
+      .expect(200);
+
+    expect(
+      response.body.map(
+        (proposal: { placeName: string }) => proposal.placeName,
+      ),
+    ).toEqual(['First activity', 'Second activity', 'Later activity']);
+  });
+
   it('lists only approved activities and restricts itinerary access [ST-04]', async () => {
     const organizer = await loginAs();
     const member = await loginAs(
@@ -234,35 +280,26 @@ describe('proposal voting (US-09)', () => {
       .expect(201);
     const path = proposalVotePath(trip.id, proposal.body.id);
 
-    await member
-      .post(path)
-      .send({ value: 'for' })
-      .expect(200, {
-        proposalId: proposal.body.id,
-        forVotes: 1,
-        againstVotes: 0,
-        userVote: 'for',
-      });
+    await member.post(path).send({ value: 'for' }).expect(200, {
+      proposalId: proposal.body.id,
+      forVotes: 1,
+      againstVotes: 0,
+      userVote: 'for',
+    });
 
-    await member
-      .post(path)
-      .send({ value: 'against' })
-      .expect(200, {
-        proposalId: proposal.body.id,
-        forVotes: 0,
-        againstVotes: 1,
-        userVote: 'against',
-      });
+    await member.post(path).send({ value: 'against' }).expect(200, {
+      proposalId: proposal.body.id,
+      forVotes: 0,
+      againstVotes: 1,
+      userVote: 'against',
+    });
 
-    await member
-      .post(path)
-      .send({ value: 'against' })
-      .expect(200, {
-        proposalId: proposal.body.id,
-        forVotes: 0,
-        againstVotes: 0,
-        userVote: null,
-      });
+    await member.post(path).send({ value: 'against' }).expect(200, {
+      proposalId: proposal.body.id,
+      forVotes: 0,
+      againstVotes: 0,
+      userVote: null,
+    });
 
     const { rows } = await pool.query<{ count: number }>(
       'SELECT count(*)::int AS count FROM proposal_votes WHERE proposal_id = $1',
@@ -294,9 +331,7 @@ describe('proposal voting (US-09)', () => {
       .send({ value: 'for' })
       .expect(200);
 
-    const response = await organizer
-      .get(proposalPath(trip.id))
-      .expect(200);
+    const response = await organizer.get(proposalPath(trip.id)).expect(200);
     expect(response.body).toHaveLength(2);
     expect(response.body).toEqual(
       expect.arrayContaining([
@@ -348,10 +383,9 @@ describe('proposal voting (US-09)', () => {
     const existingApproved = await createOpenProposal('Existing activity');
     const conflictProposal = await createOpenProposal('Conflicting winner');
 
-    await pool.query(
-      "UPDATE proposals SET status = 'approved' WHERE id = $1",
-      [existingApproved.body.id],
-    );
+    await pool.query("UPDATE proposals SET status = 'approved' WHERE id = $1", [
+      existingApproved.body.id,
+    ]);
     await member
       .post(proposalVotePath(trip.id, approvedProposal.body.id))
       .send({ value: 'for' })
@@ -369,12 +403,14 @@ describe('proposal voting (US-09)', () => {
       `UPDATE proposals
           SET voting_deadline = now() - interval '1 minute'
         WHERE id = ANY($1::uuid[])`,
-      [[
-        tiedProposal.body.id,
-        approvedProposal.body.id,
-        rejectedProposal.body.id,
-        conflictProposal.body.id,
-      ]],
+      [
+        [
+          tiedProposal.body.id,
+          approvedProposal.body.id,
+          rejectedProposal.body.id,
+          conflictProposal.body.id,
+        ],
+      ],
     );
 
     const response = await member.get(proposalPath(trip.id)).expect(200);
@@ -665,12 +701,8 @@ describe('proposal voting closure (US-11)', () => {
       .post(resolvePath(trip.id, proposal.body.id))
       .send({ decision: 'approve' })
       .expect(403);
-    await organizer
-      .post(closePath('not-a-uuid', proposal.body.id))
-      .expect(400);
-    await organizer
-      .post(closePath(trip.id, 'not-a-uuid'))
-      .expect(400);
+    await organizer.post(closePath('not-a-uuid', proposal.body.id)).expect(400);
+    await organizer.post(closePath(trip.id, 'not-a-uuid')).expect(400);
     await organizer.post(closePath(randomUUID(), proposal.body.id)).expect(404);
     await organizer.post(closePath(trip.id, randomUUID())).expect(404);
     await organizer

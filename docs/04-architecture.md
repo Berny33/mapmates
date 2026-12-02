@@ -156,7 +156,7 @@ Unexpected errors answer 500 with a generic message. Stack traces and SQL errors
 
 ## 9. Frontend
 
-Plain HTML, CSS and JavaScript ES modules in `frontend/` are served by Express under the same origin as the API. `frontend/js/api.js` wraps `fetch` with the `/api` base path; protected pages redirect unauthenticated users to login. The current pages support registration, login, trip creation and listing. Shared CSS variables define the dark palette, single accent color, type scale and responsive layout. The itinerary map and its Leaflet integration remain planned work.
+Plain HTML, CSS and JavaScript ES modules in `frontend/` are served by Express under the same origin as the API. `frontend/js/api.js` wraps `fetch` with the `/api` base path; protected pages redirect unauthenticated users to login. Shared CSS variables define the dark palette, single accent color, type scale and responsive layout. The trip workspace loads Leaflet from the application's own server and uses OpenStreetMap tiles for itinerary markers.
 
 ## 10. Testing and CI/CD (planned)
 

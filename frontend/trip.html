@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>MapMates — Trip workspace</title>
     <link rel="stylesheet" href="./css/styles.css" />
+    <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
   </head>
   <body>
     <div class="ambient ambient-grid" aria-hidden="true"></div>
@@ -62,6 +63,17 @@
       >
         <h2 id="itineraryHeading">Approved activities</h2>
         <p class="message" id="itineraryStatus" aria-live="polite"></p>
+        <div class="itinerary-map-controls">
+          <label for="itineraryDayFilter">Filter by day</label>
+          <select class="input" id="itineraryDayFilter">
+            <option value="">All days</option>
+          </select>
+        </div>
+        <div
+          class="itinerary-map"
+          id="itineraryMap"
+          aria-label="Map of approved itinerary activities"
+        ></div>
         <ol class="approved-activities" id="approvedActivities"></ol>
       </section>
 
@@ -217,6 +229,7 @@
       </section>
     </main>
 
+    <script src="/vendor/leaflet/leaflet.js"></script>
     <script type="module" src="./js/trip.js"></script>
   </body>
 </html>

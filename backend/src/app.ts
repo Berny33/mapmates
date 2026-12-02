@@ -12,9 +12,30 @@ import tripRoutes from './routes/trip.routes.js';
 const app = express();
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 const frontendDir = path.join(dirname, '..', '..', 'frontend');
+const leafletDir = path.join(
+  dirname,
+  '..',
+  '..',
+  'node_modules',
+  'leaflet',
+  'dist',
+);
 
-app.use(helmet());
+app.use(
+  helmet({
+    // OSM requires a Referer; this sends only the origin to other sites, never the path or query.
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+    contentSecurityPolicy: {
+      directives: {
+        scriptSrc: ["'self'"],
+        styleSrc: ["'self'"],
+        imgSrc: ["'self'", 'https://tile.openstreetmap.org'],
+      },
+    },
+  }),
+);
 app.use(express.static(frontendDir));
+app.use('/vendor/leaflet', express.static(leafletDir));
 app.use(express.json({ limit: '10kb' }));
 app.use(sessionMiddleware);
 
