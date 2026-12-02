@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
-import type { InvitationService } from '../services/invitation.service.js';
-import { AppError } from '../utils/AppError.js';
-import { getAuthenticatedUserId } from '../utils/session.js';
+import type { InvitationService } from '../services/invitation.service.ts';
+import { AppError } from '../utils/AppError.ts';
+import { getAuthenticatedUserId } from '../utils/session.ts';
 
 function getTripId(req: Request): string {
   const tripId = req.params.tripId;

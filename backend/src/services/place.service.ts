@@ -1,7 +1,7 @@
 import type {
   GeocodingAdapter,
   PlaceSearchResult,
-} from '../adapters/nominatim.adapter.js';
+} from '../adapters/nominatim.adapter.ts';
 
 interface PlaceServiceDependencies {
   geocodingAdapter: GeocodingAdapter;

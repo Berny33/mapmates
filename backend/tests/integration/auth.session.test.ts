@@ -1,7 +1,7 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
-import app from '../../src/app.js';
-import { pool } from '../../src/config/db.js';
+import app from '../../src/app.ts';
+import { pool } from '../../src/config/db.ts';
 
 const credentials = {
   email: 'ana@example.com',

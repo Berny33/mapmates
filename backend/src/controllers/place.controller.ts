@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
-import type { PlaceService } from '../services/place.service.js';
-import { AppError } from '../utils/AppError.js';
+import type { PlaceService } from '../services/place.service.ts';
+import { AppError } from '../utils/AppError.ts';
 
 export function createPlaceController(placeService: PlaceService) {
   return {

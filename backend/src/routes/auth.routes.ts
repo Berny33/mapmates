@@ -1,10 +1,10 @@
 import { Router } from 'express';
-import { createAuthController } from '../controllers/auth.controller.js';
-import { createRateLimiter } from '../middlewares/rateLimit.js';
-import { requireAuth } from '../middlewares/requireAuth.js';
-import { validate } from '../middlewares/validate.js';
-import { createAuthService, userModel } from '../services/auth.service.js';
-import { loginSchema, registerSchema } from '../validators/auth.validators.js';
+import { createAuthController } from '../controllers/auth.controller.ts';
+import { createRateLimiter } from '../middlewares/rateLimit.ts';
+import { requireAuth } from '../middlewares/requireAuth.ts';
+import { validate } from '../middlewares/validate.ts';
+import { createAuthService, userModel } from '../services/auth.service.ts';
+import { loginSchema, registerSchema } from '../validators/auth.validators.ts';
 
 const router = Router();
 

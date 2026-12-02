@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import type { PoolClient } from 'pg';
-import { pool } from '../config/db.js';
-import { AppError } from '../utils/AppError.js';
+import { pool } from '../config/db.ts';
+import { AppError } from '../utils/AppError.ts';
 
 const INVITATION_LIFETIME = '7 days';
 

@@ -1,6 +1,6 @@
 import connectPgSimple from 'connect-pg-simple';
 import session from 'express-session';
-import { pool } from './db.js';
+import { pool } from './db.ts';
 
 declare module 'express-session' {
   interface SessionData {

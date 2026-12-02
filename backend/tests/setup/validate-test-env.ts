@@ -1,5 +1,5 @@
 import dotenv from 'dotenv';
-import { assertTestDatabaseUrl } from './test-env.js';
+import { assertTestDatabaseUrl } from './test-env.ts';
 
 dotenv.config({ quiet: true });
 

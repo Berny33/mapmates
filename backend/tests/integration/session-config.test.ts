@@ -10,7 +10,7 @@ describe('session configuration', () => {
     vi.stubEnv('SESSION_SECRET', '');
     vi.resetModules();
 
-    await expect(import('../../src/config/session.js')).rejects.toThrow(
+    await expect(import('../../src/config/session.ts')).rejects.toThrow(
       'SESSION_SECRET is not set',
     );
   });

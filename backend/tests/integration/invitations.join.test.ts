@@ -1,10 +1,10 @@
 import { createHash, randomBytes } from 'node:crypto';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
-import app from '../../src/app.js';
-import { pool } from '../../src/config/db.js';
-import { buildUser, loginAs } from '../helpers/auth.js';
-import { createTrip } from '../helpers/trips.js';
+import app from '../../src/app.ts';
+import { pool } from '../../src/config/db.ts';
+import { buildUser, loginAs } from '../helpers/auth.ts';
+import { createTrip } from '../helpers/trips.ts';
 
 const invitationPath = (tripId: string) =>
   `/api/trips/${tripId}/invitation`;

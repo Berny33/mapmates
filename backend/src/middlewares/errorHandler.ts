@@ -1,5 +1,5 @@
 import type { ErrorRequestHandler, RequestHandler, Response } from 'express';
-import { AppError } from '../utils/AppError.js';
+import { AppError } from '../utils/AppError.ts';
 
 function sendError(
   res: Response,

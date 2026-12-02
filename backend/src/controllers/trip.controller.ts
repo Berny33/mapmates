@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
-import type { TripService } from '../services/trip.service.js';
-import { getAuthenticatedUserId } from '../utils/session.js';
+import type { TripService } from '../services/trip.service.ts';
+import { getAuthenticatedUserId } from '../utils/session.ts';
 
 export function createTripController(tripService: TripService) {
   return {

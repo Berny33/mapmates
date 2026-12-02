@@ -1,12 +1,12 @@
 import bcrypt from 'bcryptjs';
-import { pool } from '../config/db.js';
-import type { PublicUser, UserWithHash } from '../models/user.model.js';
+import { pool } from '../config/db.ts';
+import type { PublicUser, UserWithHash } from '../models/user.model.ts';
 import type {
   LoginInput,
   RegisterInput,
-} from '../validators/auth.validators.js';
-import { AppError } from '../utils/AppError.js';
-import { isUniqueViolation } from '../utils/dbErrors.js';
+} from '../validators/auth.validators.ts';
+import { AppError } from '../utils/AppError.ts';
+import { isUniqueViolation } from '../utils/dbErrors.ts';
 
 const bcryptRounds = Number(process.env.BCRYPT_ROUNDS) || 12;
 

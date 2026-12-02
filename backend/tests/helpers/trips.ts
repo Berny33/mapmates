@@ -1,4 +1,4 @@
-import { loginAs } from './auth.js';
+import { loginAs } from './auth.ts';
 
 type Agent = Awaited<ReturnType<typeof loginAs>>;
 

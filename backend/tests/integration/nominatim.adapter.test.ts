@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createNominatimAdapter } from '../../src/adapters/nominatim.adapter.js';
+import { createNominatimAdapter } from '../../src/adapters/nominatim.adapter.ts';
 
 describe('Nominatim adapter (US-08)', () => {
   it('sends an identifying User-Agent and maps place results', async () => {

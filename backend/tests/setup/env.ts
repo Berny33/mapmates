@@ -1,3 +1,3 @@
-import { loadTestEnv } from './test-env.js';
+import { loadTestEnv } from './test-env.ts';
 
 loadTestEnv();

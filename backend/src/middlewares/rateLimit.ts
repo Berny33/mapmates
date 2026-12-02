@@ -1,5 +1,5 @@
 import { rateLimit } from 'express-rate-limit';
-import { AppError } from '../utils/AppError.js';
+import { AppError } from '../utils/AppError.ts';
 
 interface LimiterOptions {
   windowMs: number;

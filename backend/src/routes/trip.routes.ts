@@ -1,27 +1,27 @@
 import { Router } from 'express';
-import { createInvitationController } from '../controllers/invitation.controller.js';
-import { createProposalController } from '../controllers/proposal.controller.js';
-import { createTripController } from '../controllers/trip.controller.js';
-import { requireAuth } from '../middlewares/requireAuth.js';
-import { validate } from '../middlewares/validate.js';
+import { createInvitationController } from '../controllers/invitation.controller.ts';
+import { createProposalController } from '../controllers/proposal.controller.ts';
+import { createTripController } from '../controllers/trip.controller.ts';
+import { requireAuth } from '../middlewares/requireAuth.ts';
+import { validate } from '../middlewares/validate.ts';
 import {
   createInvitationService,
   invitationModel,
-} from '../services/invitation.service.js';
+} from '../services/invitation.service.ts';
 import {
   createProposalService,
   proposalModel,
-} from '../services/proposal.service.js';
-import { createTripService, tripModel } from '../services/trip.service.js';
-import { invitationParamsSchema } from '../validators/invitation.validators.js';
+} from '../services/proposal.service.ts';
+import { createTripService, tripModel } from '../services/trip.service.ts';
+import { invitationParamsSchema } from '../validators/invitation.validators.ts';
 import {
   createProposalSchema,
   proposalParamsSchema,
   proposalVoteParamsSchema,
   proposalResolutionSchema,
   proposalVoteSchema,
-} from '../validators/proposal.validators.js';
-import { createTripSchema } from '../validators/trip.validators.js';
+} from '../validators/proposal.validators.ts';
+import { createTripSchema } from '../validators/trip.validators.ts';
 
 const router = Router();
 
