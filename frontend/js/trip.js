@@ -27,12 +27,17 @@ const proposalFeed = document.getElementById('proposalFeed');
 const itinerarySection = document.getElementById('itinerarySection');
 const itineraryStatus = document.getElementById('itineraryStatus');
 const approvedActivities = document.getElementById('approvedActivities');
+const itineraryMapNode = document.getElementById('itineraryMap');
+const itineraryDayFilter = document.getElementById('itineraryDayFilter');
 const userName = document.getElementById('userName');
 
 let trip = null;
 let selectedPlace = null;
 let proposalData = [];
 let proposalCountdownInterval = null;
+let itineraryData = [];
+let itineraryMap = null;
+let itineraryMarkerLayer = null;
 
 function showStatus(node, message, kind = '') {
   node.textContent = message;
@@ -209,29 +214,144 @@ function renderProposalResult(proposal) {
 
 function renderApprovedActivities(proposals) {
   approvedActivities.replaceChildren();
+  itineraryData = proposals;
+  const selectedDay = itineraryDayFilter.value;
+  const days = [...new Set(proposals.map((proposal) => proposal.day))].sort();
+
+  itineraryDayFilter.replaceChildren();
+  const allDays = document.createElement('option');
+  allDays.value = '';
+  allDays.textContent = 'All days';
+  itineraryDayFilter.appendChild(allDays);
+
+  days.forEach((day) => {
+    const option = document.createElement('option');
+    option.value = day;
+    option.textContent = formatItineraryDay(day);
+    itineraryDayFilter.appendChild(option);
+  });
+  itineraryDayFilter.value = days.includes(selectedDay) ? selectedDay : '';
 
   if (proposals.length === 0) {
+    itineraryMapNode.hidden = true;
     showStatus(itineraryStatus, 'No approved activities yet.');
     return;
   }
 
-  proposals.forEach((proposal) => {
-    const item = document.createElement('li');
-    const heading = document.createElement('h3');
-    heading.textContent = proposal.placeName;
-
-    const schedule = document.createElement('p');
-    schedule.textContent = `${proposal.day} · ${proposal.startTime}–${proposal.endTime}`;
-
-    const category = document.createElement('p');
-    category.className = 'activity-category';
-    category.textContent = proposal.category;
-
-    item.append(heading, schedule, category);
-    approvedActivities.appendChild(item);
-  });
+  itineraryMapNode.hidden = false;
+  renderItinerarySelection();
 
   showStatus(itineraryStatus, '');
+}
+
+function formatItineraryDay(value) {
+  const [year, month, day] = value.split('-').map(Number);
+  return new Intl.DateTimeFormat('en-US', {
+    dateStyle: 'medium',
+    timeZone: 'UTC',
+  }).format(new Date(Date.UTC(year, month - 1, day)));
+}
+
+function renderItinerarySelection() {
+  approvedActivities.replaceChildren();
+  const selectedDay = itineraryDayFilter.value;
+  const visibleProposals = selectedDay
+    ? itineraryData.filter((proposal) => proposal.day === selectedDay)
+    : itineraryData;
+
+  const grouped = new Map();
+  visibleProposals.forEach((proposal) => {
+    const dayItems = grouped.get(proposal.day) ?? [];
+    dayItems.push(proposal);
+    grouped.set(proposal.day, dayItems);
+  });
+
+  grouped.forEach((dayProposals, day) => {
+    const dayItem = document.createElement('li');
+    dayItem.className = 'itinerary-day';
+
+    const dayHeading = document.createElement('h3');
+    dayHeading.textContent = formatItineraryDay(day);
+
+    const dayList = document.createElement('ol');
+    dayList.className = 'itinerary-day-list';
+
+    dayProposals
+      .sort((left, right) => left.startTime.localeCompare(right.startTime))
+      .forEach((proposal) => {
+        const item = document.createElement('li');
+        const heading = document.createElement('h4');
+        heading.textContent = proposal.placeName;
+
+        const schedule = document.createElement('p');
+        schedule.textContent = `${proposal.startTime}–${proposal.endTime}`;
+
+        const category = document.createElement('p');
+        category.className = 'activity-category';
+        category.textContent = proposal.category;
+
+        item.append(heading, schedule, category);
+        dayList.appendChild(item);
+      });
+
+    dayItem.append(dayHeading, dayList);
+    approvedActivities.appendChild(dayItem);
+  });
+
+  renderItineraryMap(visibleProposals);
+}
+
+function renderItineraryMap(proposals) {
+  if (!window.L) {
+    showStatus(
+      itineraryStatus,
+      'The map library could not be loaded.',
+      'error',
+    );
+    return;
+  }
+
+  if (!itineraryMap) {
+    itineraryMap = window.L.map(itineraryMapNode, {
+      scrollWheelZoom: false,
+    });
+    window.L.Icon.Default.imagePath = '/vendor/leaflet/images/';
+    window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 19,
+    }).addTo(itineraryMap);
+  }
+
+  if (itineraryMarkerLayer) {
+    itineraryMap.removeLayer(itineraryMarkerLayer);
+  }
+
+  itineraryMarkerLayer = window.L.layerGroup().addTo(itineraryMap);
+  const bounds = [];
+
+  proposals.forEach((proposal) => {
+    const position = [proposal.latitude, proposal.longitude];
+    const marker = window.L.marker(position);
+    const popup = document.createElement('div');
+    const placeName = document.createElement('strong');
+    placeName.textContent = proposal.placeName;
+    const schedule = document.createElement('p');
+    schedule.textContent = `${formatItineraryDay(proposal.day)} · ${proposal.startTime}–${proposal.endTime}`;
+    popup.append(placeName, schedule);
+    marker.bindPopup(popup);
+    itineraryMarkerLayer.addLayer(marker);
+    bounds.push(position);
+  });
+
+  if (bounds.length === 1) {
+    itineraryMap.setView(bounds[0], 13);
+  } else if (bounds.length > 1) {
+    itineraryMap.fitBounds(bounds, { padding: [30, 30] });
+  } else {
+    itineraryMap.setView([0, 0], 2);
+  }
+
+  itineraryMap.invalidateSize();
 }
 
 function renderProposals(proposals) {
@@ -445,7 +565,9 @@ async function castVote(proposalId, value) {
     renderProposals(proposalData);
     showStatus(
       proposalsStatus,
-      result.userVote === null ? 'Your vote was withdrawn.' : 'Your vote was recorded.',
+      result.userVote === null
+        ? 'Your vote was withdrawn.'
+        : 'Your vote was recorded.',
       'success',
     );
   } catch (error) {
@@ -654,6 +776,7 @@ async function initialize() {
     proposalWorkspace.hidden = false;
     placeSearchForm.addEventListener('submit', searchPlaces);
     proposalForm.addEventListener('submit', createProposal);
+    itineraryDayFilter.addEventListener('change', renderItinerarySelection);
     await loadProposals();
     await loadApprovedActivities();
     if (proposalCountdownInterval === null) {
