@@ -118,6 +118,19 @@ flowchart LR
 | Postconditions | The member sees all proposals, their current vote counts and statuses. Any overdue open proposal is closed when read. |
 | Related | FR-16, BR-03, BR-04, BR-11 |
 
+### UC-11: View itinerary and map
+
+| Field | Description |
+| --- | --- |
+| Actor | Member |
+| Preconditions | The user is authenticated and is a member of the trip. |
+| Trigger | The member opens the trip workspace. |
+| Main flow | 1. The system verifies the member belongs to the trip. 2. The system loads only proposals with status `approved`. 3. The system orders approved activities by day and start time. 4. The system groups the activities by day and shows a day filter. 5. The system shows an approved place as a marker on the Leaflet map. |
+| Alternative flows | A1. No approved proposal exists: the system shows an empty-state message and no markers. A2. The member filters by one day: the list and the markers show only activities from that day. |
+| Exceptions | E1. Not authenticated: 401. E2. User is not a member of the trip: 403. E3. Trip not found: 404. |
+| Postconditions | The member can review the itinerary by day and place. |
+| Related | FR-14, FR-17, FR-18, NFR-05 |
+
 ### UC-13: Edit or delete trip
 
 | Field | Description |

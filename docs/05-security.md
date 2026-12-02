@@ -68,6 +68,7 @@ identifying `GEOCODING_USER_AGENT`. The adapter enforces a one-second interval
 between upstream requests and does not log the search term.
 
 Output handling: user text (names, notes, place names) is inserted into pages with `textContent`, never `innerHTML`, and is escaped in `.ics` files. `helmet` sets a Content Security Policy.
+The itinerary map serves Leaflet JavaScript and CSS from this application's origin. Its map tiles come only from `https://tile.openstreetmap.org`; scripts and styles do not use inline or evaluated code.
 
 ## 5. Secrets protection
 
