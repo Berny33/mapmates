@@ -1,8 +1,8 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
-import app from '../../src/app.js';
-import { pool } from '../../src/config/db.js';
-import { createAuthService } from '../../src/services/auth.service.js';
+import app from '../../src/app.ts';
+import { pool } from '../../src/config/db.ts';
+import { createAuthService } from '../../src/services/auth.service.ts';
 
 const validBody = {
   name: 'Ana',

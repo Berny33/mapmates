@@ -1,8 +1,8 @@
-import { pool } from '../config/db.js';
-import type { NewTrip, Trip, TripWithRole } from '../models/trip.model.js';
-import { AppError } from '../utils/AppError.js';
-import { isForeignKeyViolation } from '../utils/dbErrors.js';
-import type { CreateTripInput } from '../validators/trip.validators.js';
+import { pool } from '../config/db.ts';
+import type { NewTrip, Trip, TripWithRole } from '../models/trip.model.ts';
+import { AppError } from '../utils/AppError.ts';
+import { isForeignKeyViolation } from '../utils/dbErrors.ts';
+import type { CreateTripInput } from '../validators/trip.validators.ts';
 
 const DEFAULT_MAX_MEMBERS = 15;
 

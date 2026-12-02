@@ -1,5 +1,5 @@
 import type { PoolClient } from 'pg';
-import { pool } from '../config/db.js';
+import { pool } from '../config/db.ts';
 import type {
   NewProposal,
   Proposal,
@@ -7,13 +7,13 @@ import type {
   ProposalVoteValue,
   ProposalStatus,
   ProposalWithVotes,
-} from '../models/proposal.model.js';
-import { AppError } from '../utils/AppError.js';
+} from '../models/proposal.model.ts';
+import { AppError } from '../utils/AppError.ts';
 import type {
   CreateProposalInput,
   ProposalResolutionInput,
   ProposalVoteInput,
-} from '../validators/proposal.validators.js';
+} from '../validators/proposal.validators.ts';
 
 interface ProposalTripRow {
   id: string;

@@ -1,9 +1,9 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
-import app from '../../src/app.js';
-import { pool } from '../../src/config/db.js';
-import { createTripService } from '../../src/services/trip.service.js';
-import { buildUser, loginAs } from '../helpers/auth.js';
+import app from '../../src/app.ts';
+import { pool } from '../../src/config/db.ts';
+import { createTripService } from '../../src/services/trip.service.ts';
+import { buildUser, loginAs } from '../helpers/auth.ts';
 
 const validTrip = {
   name: 'Paris',

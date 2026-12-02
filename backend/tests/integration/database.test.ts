@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { pool } from '../../src/config/db.js';
+import { pool } from '../../src/config/db.ts';
 
 describe('test database', () => {
   it('runs against a database whose name ends with _test', async () => {
@@ -30,7 +30,7 @@ describe('database configuration', () => {
     vi.resetModules();
 
     try {
-      await expect(import('../../src/config/db.js')).rejects.toThrow(
+      await expect(import('../../src/config/db.ts')).rejects.toThrow(
         'DATABASE_URL is not set',
       );
     } finally {

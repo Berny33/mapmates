@@ -2,12 +2,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import helmet from 'helmet';
-import { sessionMiddleware } from './config/session.js';
-import { errorHandler, notFound } from './middlewares/errorHandler.js';
-import authRoutes from './routes/auth.routes.js';
-import invitationRoutes from './routes/invitation.routes.js';
-import placeRoutes from './routes/place.routes.js';
-import tripRoutes from './routes/trip.routes.js';
+import { sessionMiddleware } from './config/session.ts';
+import { errorHandler, notFound } from './middlewares/errorHandler.ts';
+import authRoutes from './routes/auth.routes.ts';
+import invitationRoutes from './routes/invitation.routes.ts';
+import placeRoutes from './routes/place.routes.ts';
+import tripRoutes from './routes/trip.routes.ts';
 
 const app = express();
 const dirname = path.dirname(fileURLToPath(import.meta.url));

@@ -2,9 +2,9 @@ import type { Request, Response } from 'express';
 import {
   SESSION_COOKIE_NAME,
   sessionCookieOptions,
-} from '../config/session.js';
-import type { AuthService } from '../services/auth.service.js';
-import { getAuthenticatedUserId } from '../utils/session.js';
+} from '../config/session.ts';
+import type { AuthService } from '../services/auth.service.ts';
+import { getAuthenticatedUserId } from '../utils/session.ts';
 
 function regenerateSession(req: Request): Promise<void> {
   return new Promise((resolve, reject) => {

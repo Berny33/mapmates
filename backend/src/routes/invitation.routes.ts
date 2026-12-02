@@ -1,12 +1,12 @@
 import { Router } from 'express';
-import { createInvitationController } from '../controllers/invitation.controller.js';
-import { requireAuth } from '../middlewares/requireAuth.js';
-import { validate } from '../middlewares/validate.js';
+import { createInvitationController } from '../controllers/invitation.controller.ts';
+import { requireAuth } from '../middlewares/requireAuth.ts';
+import { validate } from '../middlewares/validate.ts';
 import {
   createInvitationService,
   invitationModel,
-} from '../services/invitation.service.js';
-import { invitationTokenParamsSchema } from '../validators/invitation.validators.js';
+} from '../services/invitation.service.ts';
+import { invitationTokenParamsSchema } from '../validators/invitation.validators.ts';
 
 const router = Router();
 const invitationController = createInvitationController(

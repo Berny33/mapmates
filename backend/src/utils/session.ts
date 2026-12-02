@@ -1,5 +1,5 @@
 import type { Request } from 'express';
-import { AppError } from './AppError.js';
+import { AppError } from './AppError.ts';
 
 export function getAuthenticatedUserId(req: Request): string {
   const userId = req.session.userId;

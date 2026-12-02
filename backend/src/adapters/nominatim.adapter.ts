@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { AppError } from '../utils/AppError.js';
+import { AppError } from '../utils/AppError.ts';
 
 const MIN_REQUEST_INTERVAL_MS = 1000;
 const MAX_RESULTS = 5;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assertTestDatabaseUrl } from '../setup/test-env.js';
+import { assertTestDatabaseUrl } from '../setup/test-env.ts';
 
 describe('test database safety guard', () => {
   it('accepts a database whose name ends with _test', () => {

@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
-import app from '../../src/app.js';
+import app from '../../src/app.ts';
 
 describe('static frontend pages', () => {
   it.each([

@@ -1,10 +1,10 @@
 import { Router } from 'express';
-import { nominatimAdapter } from '../adapters/nominatim.adapter.js';
-import { createPlaceController } from '../controllers/place.controller.js';
-import { requireAuth } from '../middlewares/requireAuth.js';
-import { validate } from '../middlewares/validate.js';
-import { createPlaceService } from '../services/place.service.js';
-import { placeSearchQuerySchema } from '../validators/place.validators.js';
+import { nominatimAdapter } from '../adapters/nominatim.adapter.ts';
+import { createPlaceController } from '../controllers/place.controller.ts';
+import { requireAuth } from '../middlewares/requireAuth.ts';
+import { validate } from '../middlewares/validate.ts';
+import { createPlaceService } from '../services/place.service.ts';
+import { placeSearchQuerySchema } from '../validators/place.validators.ts';
 
 const router = Router();
 const placeController = createPlaceController(

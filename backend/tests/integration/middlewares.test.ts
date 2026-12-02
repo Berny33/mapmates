@@ -2,12 +2,12 @@ import express from 'express';
 import request from 'supertest';
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
-import app from '../../src/app.js';
-import { sessionMiddleware } from '../../src/config/session.js';
-import { errorHandler, notFound } from '../../src/middlewares/errorHandler.js';
-import { createRateLimiter } from '../../src/middlewares/rateLimit.js';
-import { requireAuth } from '../../src/middlewares/requireAuth.js';
-import { validate } from '../../src/middlewares/validate.js';
+import app from '../../src/app.ts';
+import { sessionMiddleware } from '../../src/config/session.ts';
+import { errorHandler, notFound } from '../../src/middlewares/errorHandler.ts';
+import { createRateLimiter } from '../../src/middlewares/rateLimit.ts';
+import { requireAuth } from '../../src/middlewares/requireAuth.ts';
+import { validate } from '../../src/middlewares/validate.ts';
 
 function buildTestApp() {
   const testApp = express();
