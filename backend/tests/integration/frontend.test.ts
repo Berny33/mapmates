@@ -26,10 +26,16 @@ describe('static frontend pages', () => {
   it('serves the shared stylesheet and JavaScript modules', async () => {
     const stylesheet = await request(app).get('/css/styles.css');
     const apiModule = await request(app).get('/js/api.js');
+    const leafletStylesheet = await request(app).get(
+      '/vendor/leaflet/leaflet.css',
+    );
+    const leafletScript = await request(app).get('/vendor/leaflet/leaflet.js');
 
     expect(stylesheet.status).toBe(200);
     expect(stylesheet.text).toContain('--accent: #3b82f6');
     expect(apiModule.status).toBe(200);
     expect(apiModule.text).toContain("const API_BASE = '/api'");
+    expect(leafletStylesheet.status).toBe(200);
+    expect(leafletScript.status).toBe(200);
   });
 });

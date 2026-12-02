@@ -170,8 +170,25 @@ describe('rate limiter [ST-21]', () => {
 describe('application defaults', () => {
   it('sends security headers (helmet)', async () => {
     const res = await request(app).get('/api/health');
+    const page = await request(app).get('/trip');
 
     expect(res.headers['x-content-type-options']).toBe('nosniff');
+    expect(page.headers['referrer-policy']).toBe(
+      'strict-origin-when-cross-origin',
+    );
+    expect(res.headers['content-security-policy']).toContain(
+      "script-src 'self'",
+    );
+    expect(res.headers['content-security-policy']).toContain(
+      "style-src 'self'",
+    );
+    expect(res.headers['content-security-policy']).toContain(
+      "img-src 'self' https://tile.openstreetmap.org",
+    );
+    expect(res.headers['content-security-policy']).not.toContain(
+      'unsafe-inline',
+    );
+    expect(res.headers['content-security-policy']).not.toContain('unsafe-eval');
   });
 
   it('rejects a body larger than 10 KB with 413', async () => {
