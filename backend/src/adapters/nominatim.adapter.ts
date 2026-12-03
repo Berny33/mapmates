@@ -3,6 +3,14 @@ import { AppError } from '../utils/AppError.ts';
 
 const MIN_REQUEST_INTERVAL_MS = 1000;
 const MAX_RESULTS = 5;
+const DIAGNOSTIC_RESPONSE_HEADERS = [
+  'server',
+  'via',
+  'retry-after',
+  'content-type',
+  'cf-ray',
+  'x-request-id',
+] as const;
 
 const nominatimResultSchema = z.array(
   z.object({
@@ -79,8 +87,16 @@ export function createNominatimAdapter({
         });
 
         if (!response.ok) {
+          const responseHeaders = Object.fromEntries(
+            DIAGNOSTIC_RESPONSE_HEADERS.flatMap((header) => {
+              const value = response.headers.get(header);
+              return value === null ? [] : [[header, value.slice(0, 200)]];
+            }),
+          );
+
           logger.error('Nominatim returned a non-success status', {
             status: response.status,
+            headers: responseHeaders,
           });
 
           if (response.status === 429) {
