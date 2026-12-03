@@ -1005,6 +1005,16 @@ input:focus-visible {
   list-style: none;
 }
 
+.place-search-attribution {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+.place-search-attribution a {
+  color: var(--accent);
+}
+
 .place-result {
   width: 100%;
   min-height: 2.75rem;

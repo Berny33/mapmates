@@ -8,7 +8,7 @@
 | User | Authenticated user. |
 | Member | A user participating in a trip (role per trip). |
 | Organizer | A member who owns the trip (role per trip). Inherits all member use cases. |
-| Geocoding service | External system (Nominatim) that resolves place searches. |
+| Geocoding service | External system (Geoapify) that resolves place searches. |
 
 ## 2. Use case diagram
 
@@ -99,9 +99,9 @@ flowchart LR
 | Actor | Member |
 | Preconditions | The user is authenticated and is a member of the trip. |
 | Trigger | The member submits the form to create a new activity proposal. |
-| Main flow | 1. The member searches for a place using the external geocoding service (Nominatim) and explicitly selects a result. 2. The member fills in category, proposed day, start time, end time, voting duration in whole hours and an optional note. 3. The system validates that the proposed day falls within the trip's date range (BR-06). 4. The system validates that the end time is later than the start time and falls on the same day (BR-09). 5. The system verifies the time interval does not overlap any approved activity (FR-23, BR-10). 6. The system creates the proposal with status `open` and records its voting deadline. |
+| Main flow | 1. The member searches for a place using the external geocoding service (Geoapify) and explicitly selects a result. 2. The member fills in category, proposed day, start time, end time, voting duration in whole hours and an optional note. 3. The system validates that the proposed day falls within the trip's date range (BR-06). 4. The system validates that the end time is later than the start time and falls on the same day (BR-09). 5. The system verifies the time interval does not overlap any approved activity (FR-23, BR-10). 6. The system creates the proposal with status `open` and records its voting deadline. |
 | Alternative flows | A1. Solo trip (FR-13): steps 1 to 5 apply unchanged, including the overlap check. In step 6 the proposal is created directly as `approved`, without voting, and appears in the itinerary. |
-| Exceptions | E1. Not authenticated: 401. E2. User is not a member of the trip: 403. E3. Trip not found: 404. E4. Missing or invalid data (day outside the trip's range, end time not later than start time, note too long, voting duration outside 1 to 72 hours): 400. E5. Time interval overlaps an approved activity: 409. E6. Geocoding service unavailable: 502; rate limit exceeded: 429 (NFR-06). |
+| Exceptions | E1. Not authenticated: 401. E2. User is not a member of the trip: 403. E3. Trip not found: 404. E4. Missing or invalid data (day outside the trip's range, end time not later than start time, note too long, voting duration outside 1 to 72 hours): 400. E5. Time interval overlaps an approved activity: 409. E6. Geoapify unavailable or not configured: 502; provider or application rate limit exceeded: 429 (NFR-06). |
 | Postconditions | A new proposal is created in the trip. If collaborative, voting is open; if solo, it is added to the itinerary. |
 | Related | FR-09, FR-13, FR-23, BR-06, BR-09, BR-10, BR-14, BR-15, NFR-06 |
 

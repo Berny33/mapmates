@@ -232,25 +232,27 @@ describe('trip proposals (US-08)', () => {
       .expect(404);
   });
 
-  it('authenticates and validates place searches without calling Nominatim for invalid input', async () => {
+  it('authenticates and validates place searches without calling Geoapify for invalid input', async () => {
     await request(app).get('/api/places/search?q=Paris').expect(401);
 
     const member = await loginAs();
     await member.get('/api/places/search?q=a').expect(400);
 
-    vi.stubEnv('GEOCODING_USER_AGENT', 'MapMates/1.0 (contact@example.com)');
+    vi.stubEnv('GEOAPIFY_API_KEY', 'test-geoapify-key');
     vi.stubGlobal(
       'fetch',
       async () =>
         new Response(
-          JSON.stringify([
-            {
-              name: 'Eiffel Tower',
-              display_name: 'Eiffel Tower, Paris, France',
-              lat: '48.8584',
-              lon: '2.2945',
-            },
-          ]),
+          JSON.stringify({
+            results: [
+              {
+                name: 'Eiffel Tower',
+                formatted: 'Eiffel Tower, Paris, France',
+                lat: 48.8584,
+                lon: 2.2945,
+              },
+            ],
+          }),
           { status: 200 },
         ),
     );
