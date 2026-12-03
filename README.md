@@ -128,6 +128,13 @@ Open `http://localhost:3000/api/health`: it answers `{"status":"ok"}`.
 | `npm run format` | Formats the code with Prettier |
 | `npm run build` | Compiles the application to `dist/` |
 
+## Deployment
+
+Render deployment steps, environment variables, health checks and free-plan
+limitations are documented in [docs/deployment.md](docs/deployment.md).
+
+Public deployment URL: pending the first successful Render deployment.
+
 ## Tests
 
 The integration tests run against a real PostgreSQL database, not mocks, so database rules (keys, constraints, transactions) are tested too.
