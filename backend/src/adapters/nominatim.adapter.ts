@@ -26,12 +26,14 @@ export interface GeocodingAdapter {
 interface NominatimAdapterDependencies {
   fetcher?: typeof fetch;
   getUserAgent?: () => string | undefined;
+  logger?: Pick<Console, 'error'>;
   now?: () => number;
 }
 
 export function createNominatimAdapter({
   fetcher = (...args) => fetch(...args),
   getUserAgent = () => process.env.GEOCODING_USER_AGENT,
+  logger = console,
   now = () => Date.now(),
 }: NominatimAdapterDependencies = {}): GeocodingAdapter {
   let lastRequestAt: number | null = null;
@@ -76,15 +78,19 @@ export function createNominatimAdapter({
           signal: AbortSignal.timeout(5000),
         });
 
-        if (response.status === 429) {
-          throw new AppError(
-            429,
-            'TOO_MANY_REQUESTS',
-            'Place search rate limit exceeded',
-          );
-        }
-
         if (!response.ok) {
+          logger.error('Nominatim returned a non-success status', {
+            status: response.status,
+          });
+
+          if (response.status === 429) {
+            throw new AppError(
+              429,
+              'TOO_MANY_REQUESTS',
+              'Place search rate limit exceeded',
+            );
+          }
+
           throw new AppError(
             502,
             'GEOCODING_UNAVAILABLE',
@@ -94,6 +100,7 @@ export function createNominatimAdapter({
 
         const parsed = nominatimResultSchema.safeParse(await response.json());
         if (!parsed.success) {
+          logger.error('Nominatim returned an invalid response payload');
           throw new AppError(
             502,
             'GEOCODING_UNAVAILABLE',
@@ -126,6 +133,10 @@ export function createNominatimAdapter({
         if (error instanceof AppError) {
           throw error;
         }
+
+        logger.error('Nominatim request failed', {
+          errorName: error instanceof Error ? error.name : typeof error,
+        });
 
         throw new AppError(
           502,

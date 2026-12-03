@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createNominatimAdapter } from '../../src/adapters/nominatim.adapter.ts';
 
 describe('Nominatim adapter (US-08)', () => {
@@ -87,6 +87,55 @@ describe('Nominatim adapter (US-08)', () => {
       statusCode: 502,
       code: 'GEOCODING_UNAVAILABLE',
     });
+  });
+
+  it('logs upstream status without logging the query or User-Agent [ST-25]', async () => {
+    const logger = { error: vi.fn() };
+    const query = 'private place search';
+    const userAgent = 'MapMates/1.0 (private@example.com)';
+    const adapter = createNominatimAdapter({
+      fetcher: async () => new Response('', { status: 503 }),
+      getUserAgent: () => userAgent,
+      logger,
+    });
+
+    await expect(adapter.searchPlaces(query)).rejects.toMatchObject({
+      statusCode: 502,
+      code: 'GEOCODING_UNAVAILABLE',
+    });
+
+    expect(logger.error).toHaveBeenCalledWith(
+      'Nominatim returned a non-success status',
+      { status: 503 },
+    );
+    expect(JSON.stringify(logger.error.mock.calls)).not.toContain(query);
+    expect(JSON.stringify(logger.error.mock.calls)).not.toContain(userAgent);
+  });
+
+  it('logs network failure type without logging the error message [ST-25]', async () => {
+    const logger = { error: vi.fn() };
+    const failure = Object.assign(new Error('private place search'), {
+      name: 'TimeoutError',
+    });
+    const adapter = createNominatimAdapter({
+      fetcher: async () => {
+        throw failure;
+      },
+      getUserAgent: () => 'MapMates/1.0 (private@example.com)',
+      logger,
+    });
+
+    await expect(adapter.searchPlaces('Paris')).rejects.toMatchObject({
+      statusCode: 502,
+      code: 'GEOCODING_UNAVAILABLE',
+    });
+
+    expect(logger.error).toHaveBeenCalledWith('Nominatim request failed', {
+      errorName: 'TimeoutError',
+    });
+    expect(JSON.stringify(logger.error.mock.calls)).not.toContain(
+      failure.message,
+    );
   });
 
   it('returns 502 when no identifying User-Agent is configured', async () => {
