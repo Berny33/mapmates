@@ -89,12 +89,25 @@ describe('Nominatim adapter (US-08)', () => {
     });
   });
 
-  it('logs upstream status without logging the query or User-Agent [ST-25]', async () => {
+  it('logs allowlisted upstream headers without logging request data [ST-25]', async () => {
     const logger = { error: vi.fn() };
     const query = 'private place search';
     const userAgent = 'MapMates/1.0 (private@example.com)';
+    const responseBody = 'private upstream response body';
     const adapter = createNominatimAdapter({
-      fetcher: async () => new Response('', { status: 503 }),
+      fetcher: async () =>
+        new Response(responseBody, {
+          status: 503,
+          headers: {
+            server: 'nominatim.example',
+            via: 'proxy.example',
+            'retry-after': '60',
+            'content-type': 'text/plain',
+            'cf-ray': 'request-ray',
+            'x-request-id': 'request-id',
+            'x-private-header': 'must-not-be-logged',
+          },
+        }),
       getUserAgent: () => userAgent,
       logger,
     });
@@ -106,10 +119,24 @@ describe('Nominatim adapter (US-08)', () => {
 
     expect(logger.error).toHaveBeenCalledWith(
       'Nominatim returned a non-success status',
-      { status: 503 },
+      {
+        status: 503,
+        headers: {
+          server: 'nominatim.example',
+          via: 'proxy.example',
+          'retry-after': '60',
+          'content-type': 'text/plain',
+          'cf-ray': 'request-ray',
+          'x-request-id': 'request-id',
+        },
+      },
     );
     expect(JSON.stringify(logger.error.mock.calls)).not.toContain(query);
     expect(JSON.stringify(logger.error.mock.calls)).not.toContain(userAgent);
+    expect(JSON.stringify(logger.error.mock.calls)).not.toContain(responseBody);
+    expect(JSON.stringify(logger.error.mock.calls)).not.toContain(
+      'must-not-be-logged',
+    );
   });
 
   it('logs network failure type without logging the error message [ST-25]', async () => {
