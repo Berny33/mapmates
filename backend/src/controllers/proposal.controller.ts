@@ -62,6 +62,16 @@ export function createProposalController(proposalService: ProposalService) {
       res.status(200).json(result);
     },
 
+    async remove(req: Request, res: Response): Promise<void> {
+      await proposalService.remove(
+        getAuthenticatedUserId(req),
+        getTripId(req),
+        getProposalId(req),
+      );
+
+      res.status(204).end();
+    },
+
     async closeVoting(req: Request, res: Response): Promise<void> {
       const result = await proposalService.closeVoting(
         getAuthenticatedUserId(req),

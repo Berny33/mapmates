@@ -170,6 +170,19 @@ flowchart LR
 | Postconditions | The proposal has a final status (`approved`, `rejected` or `rejected_conflict`). If approved, it appears in the itinerary. |
 | Related | FR-11, FR-12, FR-14, BR-04, BR-11 |
 
+### UC-16: Remove proposal
+
+| Field | Description |
+| --- | --- |
+| Actor | Member or organizer |
+| Preconditions | The user is authenticated and is a member of the trip. |
+| Trigger | The author chooses to remove an open proposal, or the organizer chooses to remove any proposal. |
+| Main flow | 1. The system finds and locks the trip and proposal. 2. The system verifies the user is the proposal author or trip organizer. 3. If an author targets an overdue open proposal, the system closes voting and returns 409. 4. The system allows the author to remove an open proposal or the organizer to remove any proposal. 5. The system deletes the proposal and its votes. |
+| Alternative flows | A1. The user cancels the confirmation: no changes are made. |
+| Exceptions | E1. Not authenticated: 401. E2. The user is not a trip member, author or organizer: 403. E3. Trip or proposal not found: 404. E4. The author tries to remove a proposal that is not open: 409. |
+| Postconditions | The proposal and its votes are removed. If it was approved, it no longer appears in the itinerary. |
+| Related | FR-19, BR-05, BR-12 |
+
 ## 5. Summary of the remaining use cases
 
 | ID | Name | Actor | Description | Main errors |

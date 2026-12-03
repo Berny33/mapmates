@@ -559,6 +559,17 @@ function renderItineraryMap(proposals) {
   itineraryMap.invalidateSize();
 }
 
+function createRemoveProposalButton(proposal) {
+  const button = document.createElement('button');
+  button.className = 'button button-secondary';
+  button.type = 'button';
+  button.textContent = 'Remove proposal';
+  button.addEventListener('click', () =>
+    removeProposal(proposal.id, proposal.placeName),
+  );
+  return button;
+}
+
 function renderProposals(proposals) {
   proposalFeed.replaceChildren();
 
@@ -659,9 +670,16 @@ function renderProposals(proposals) {
         });
       }
 
+      actions.appendChild(createRemoveProposalButton(proposal));
+
       if (actions.childElementCount > 0) {
         item.appendChild(actions);
       }
+    } else if (proposal.isAuthor && votingIsOpen) {
+      const actions = document.createElement('div');
+      actions.className = 'proposal-vote-actions';
+      actions.appendChild(createRemoveProposalButton(proposal));
+      item.appendChild(actions);
     }
 
     proposalFeed.appendChild(item);
@@ -799,6 +817,50 @@ async function castVote(proposalId, value) {
       await loadApprovedActivities();
     }
     showStatus(proposalsStatus, message, 'error');
+  } finally {
+    proposalFeed.querySelectorAll('button').forEach((button) => {
+      button.disabled = false;
+    });
+  }
+}
+
+async function removeProposal(proposalId, placeName) {
+  const confirmed = window.confirm(
+    `Remove "${placeName}"? Its votes will also be deleted.`,
+  );
+  if (!confirmed) {
+    return;
+  }
+
+  proposalFeed.querySelectorAll('button').forEach((button) => {
+    button.disabled = true;
+  });
+
+  try {
+    await requestJson(
+      `/trips/${encodeURIComponent(tripId)}/proposals/${encodeURIComponent(
+        proposalId,
+      )}`,
+      { method: 'DELETE' },
+    );
+    await loadProposals();
+    await loadApprovedActivities();
+    showStatus(proposalsStatus, 'Proposal removed.', 'success');
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) {
+      redirectToLogin(`/trip.html?id=${encodeURIComponent(tripId)}`);
+      return;
+    }
+
+    if (error instanceof ApiError && error.status === 409) {
+      await loadProposals();
+      await loadApprovedActivities();
+    }
+    showStatus(
+      proposalsStatus,
+      error instanceof Error ? error.message : 'Unable to remove the proposal.',
+      'error',
+    );
   } finally {
     proposalFeed.querySelectorAll('button').forEach((button) => {
       button.disabled = false;

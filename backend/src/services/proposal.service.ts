@@ -43,6 +43,12 @@ interface ProposalVotingRow {
   endTime: string;
 }
 
+interface ProposalRemovalRow {
+  authorId: string;
+  status: ProposalStatus;
+  votingOpen: boolean;
+}
+
 interface VoteCountsRow {
   forVotes: number;
   againstVotes: number;
@@ -234,7 +240,8 @@ export const proposalModel = {
               (SELECT value
                  FROM proposal_votes
                 WHERE proposal_id = proposals.id
-                  AND user_id = $2) AS "userVote"
+                  AND user_id = $2) AS "userVote",
+              (author_id = $2) AS "isAuthor"
          FROM proposals
         WHERE trip_id = $1
         ORDER BY created_at DESC, id`,
@@ -296,6 +303,38 @@ export const proposalModel = {
     );
 
     return rows[0];
+  },
+
+  async findForRemoval(
+    client: PoolClient,
+    tripId: string,
+    proposalId: string,
+  ): Promise<ProposalRemovalRow | undefined> {
+    const { rows } = await client.query<ProposalRemovalRow>(
+      `SELECT author_id AS "authorId",
+              status,
+              voting_deadline > clock_timestamp() AS "votingOpen"
+         FROM proposals
+        WHERE trip_id = $1
+          AND id = $2
+        FOR UPDATE`,
+      [tripId, proposalId],
+    );
+
+    return rows[0];
+  },
+
+  async deleteProposal(
+    client: PoolClient,
+    tripId: string,
+    proposalId: string,
+  ): Promise<void> {
+    await client.query(
+      `DELETE FROM proposals
+        WHERE trip_id = $1
+          AND id = $2`,
+      [tripId, proposalId],
+    );
   },
 
   async findVote(
@@ -661,6 +700,88 @@ export function createProposalService({
         'VOTING_CLOSED',
         'Voting is closed for this proposal',
       );
+    },
+
+    async remove(
+      userId: string,
+      tripId: string,
+      proposalId: string,
+    ): Promise<void> {
+      const client = await pool.connect();
+      let expiredAuthorProposal = false;
+
+      try {
+        await client.query('BEGIN');
+
+        const trip = await proposalModel.findTripForUpdate(client, tripId);
+        if (!trip) {
+          throw new AppError(404, 'NOT_FOUND', 'Trip not found');
+        }
+
+        const membership = await proposalModel.findMemberRole(
+          client,
+          tripId,
+          userId,
+        );
+        if (!membership.role) {
+          throw new AppError(
+            403,
+            'FORBIDDEN',
+            'You must be a trip member to remove its proposals',
+          );
+        }
+
+        const proposal = await proposalModel.findForRemoval(
+          client,
+          tripId,
+          proposalId,
+        );
+        if (!proposal) {
+          throw new AppError(404, 'NOT_FOUND', 'Proposal not found');
+        }
+
+        if (
+          membership.role !== 'organizer' &&
+          proposal.authorId !== userId
+        ) {
+          throw new AppError(
+            403,
+            'FORBIDDEN',
+            'Only the proposal author or trip organizer can remove it',
+          );
+        }
+
+        const isOrganizer = membership.role === 'organizer';
+        if (!isOrganizer && proposal.status !== 'open') {
+          throw new AppError(
+            409,
+            'PROPOSAL_NOT_OPEN',
+            'Authors can only remove open proposals',
+          );
+        }
+
+        if (!isOrganizer && !proposal.votingOpen) {
+          await closeExpiredProposals(client, tripId, proposalModel);
+          await client.query('COMMIT');
+          expiredAuthorProposal = true;
+        } else {
+          await proposalModel.deleteProposal(client, tripId, proposalId);
+          await client.query('COMMIT');
+        }
+      } catch (error) {
+        await client.query('ROLLBACK');
+        throw error;
+      } finally {
+        client.release();
+      }
+
+      if (expiredAuthorProposal) {
+        throw new AppError(
+          409,
+          'PROPOSAL_NOT_OPEN',
+          'Authors can only remove open proposals',
+        );
+      }
     },
 
     async closeVoting(

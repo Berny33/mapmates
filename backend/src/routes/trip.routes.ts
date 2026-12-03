@@ -75,6 +75,12 @@ router.post(
   proposalController.create,
 );
 
+router.delete(
+  '/:tripId/proposals/:proposalId',
+  validate(proposalVoteParamsSchema, 'params'),
+  proposalController.remove,
+);
+
 router.post(
   '/:tripId/proposals/:proposalId/vote',
   validate(proposalVoteParamsSchema, 'params'),
