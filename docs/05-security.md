@@ -32,7 +32,7 @@ Roles are per trip (BR-01): `organizer` and `member`. A user who is not in the t
 | Leave own trip membership | Authenticated member who is not the organizer | 401, 403, 404 |
 | Create proposal, vote | Member of the trip | 401, 403, 404 |
 | Search places | Authenticated user | 401 |
-| Remove proposal | Author while it is `open`; organizer at any time | 403, 409 |
+| Remove proposal | Author while it is `open`; organizer at any time | 401, 403, 404, 409 |
 | Edit or delete trip | Organizer | 403 |
 | Manage invitation link | Organizer | 403 |
 | Close voting early, resolve a tie | Organizer | 403 |

@@ -42,6 +42,7 @@ export interface ProposalWithVotes {
   forVotes: number;
   againstVotes: number;
   userVote: ProposalVoteValue | null;
+  isAuthor: boolean;
 }
 
 export interface ProposalVoteResult {
