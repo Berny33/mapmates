@@ -63,6 +63,12 @@ router.get(
 );
 
 router.get(
+  '/:tripId/itinerary.ics',
+  validate(proposalParamsSchema, 'params'),
+  proposalController.exportItinerary,
+);
+
+router.get(
   '/:tripId/proposals',
   validate(proposalParamsSchema, 'params'),
   proposalController.listAll,

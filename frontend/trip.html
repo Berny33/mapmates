@@ -91,7 +91,11 @@
               <span class="field-error" data-trip-error-for="endDate"></span>
             </div>
           </div>
-          <button class="button button-primary" id="saveTripButton" type="submit">
+          <button
+            class="button button-primary"
+            id="saveTripButton"
+            type="submit"
+          >
             Save changes
           </button>
           <p class="message" id="tripEditStatus" aria-live="polite"></p>
@@ -157,6 +161,9 @@
         hidden
       >
         <h2 id="itineraryHeading">Approved activities</h2>
+        <a class="button button-secondary" id="exportItineraryLink" download
+          >Export itinerary (.ics)</a
+        >
         <p class="message" id="itineraryStatus" aria-live="polite"></p>
         <div class="itinerary-map-controls">
           <label for="itineraryDayFilter">Filter by day</label>

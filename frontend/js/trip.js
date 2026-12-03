@@ -34,6 +34,7 @@ const proposalsSection = document.getElementById('proposalsSection');
 const proposalsStatus = document.getElementById('proposalsStatus');
 const proposalFeed = document.getElementById('proposalFeed');
 const itinerarySection = document.getElementById('itinerarySection');
+const exportItineraryLink = document.getElementById('exportItineraryLink');
 const itineraryStatus = document.getElementById('itineraryStatus');
 const approvedActivities = document.getElementById('approvedActivities');
 const itineraryMapNode = document.getElementById('itineraryMap');
@@ -67,6 +68,9 @@ function formatTripDates(startDate, endDate) {
 
 function setTripDetails(details) {
   trip = details;
+  exportItineraryLink.href = `/api/trips/${encodeURIComponent(
+    tripId,
+  )}/itinerary.ics`;
   tripName.textContent = trip.name;
   tripSummary.textContent = `${trip.destination} · ${formatTripDates(
     trip.startDate,

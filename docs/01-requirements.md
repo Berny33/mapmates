@@ -55,7 +55,7 @@ acceptance criteria remain incomplete.
 | FR-17 | A member can view the itinerary day by day. | M | Implemented |
 | FR-18 | The itinerary is displayed on an interactive map with one marker per place, filterable by day. | M | Implemented |
 | FR-19 | The author of a proposal can remove it while its voting is open; the organizer can remove any proposal. | S | Implemented |
-| FR-20 | A member can export the itinerary as an iCalendar (`.ics`) file. | S | Planned |
+| FR-20 | A member can export the itinerary as an iCalendar (`.ics`) file. | S | Implemented |
 | FR-21 | A member can export the itinerary as a printable/PDF view. | C | Not implemented |
 | FR-22 | A user can reset a forgotten password by email. | C | Not implemented |
 | FR-23 | The system prevents overlapping activities: a proposal cannot be created if its time interval overlaps an already approved activity of the trip. | M | Implemented |
