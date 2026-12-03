@@ -28,6 +28,7 @@ Roles are per trip (BR-01): `organizer` and `member`. A user who is not in the t
 | Register, log in | Visitor | n/a |
 | `POST /api/trips`, `GET /api/trips` | Authenticated user | 401 |
 | `GET /api/trips/:tripId/proposals`, `GET /api/trips/:tripId/itinerary` | Member of the trip | 401, 403, 404 |
+| `GET /api/trips/:tripId/itinerary.ics` | Member of the trip | 401, 403, 404 |
 | `POST /api/invitations/:token/join` | Authenticated user with a valid link | 400, 401, 404; 409 if the trip is full |
 | `GET /api/invitations/:token` | Authenticated user with a valid link | 400, 401, 404 |
 | `DELETE /api/trips/:tripId/membership` | Member of the trip who is not the organizer | 401, 403, 404 |
@@ -38,9 +39,8 @@ Roles are per trip (BR-01): `organizer` and `member`. A user who is not in the t
 | `GET/POST/DELETE /api/trips/:tripId/invitation` | Organizer of a collaborative trip | 401, 403, 404; 409 for solo trips |
 | `POST /api/trips/:tripId/proposals/:proposalId/close`, `POST /api/trips/:tripId/proposals/:proposalId/resolve` | Organizer | 401, 403, 404, 409 |
 
-The user id, the author and the role always come from the session, never from the request body.
-FR-20 is planned; no itinerary export endpoint is currently available. When
-implemented, exporting will require membership in the trip.
+The user id, the author and the role always come from the session, never from
+the request body.
 
 ## 4. Input validation
 
@@ -71,9 +71,8 @@ identifying `GEOCODING_USER_AGENT`. The adapter enforces a one-second interval
 between upstream requests and does not log the search term.
 
 Output handling: user text (names, notes, place names) is inserted into pages
-with `textContent`, never `innerHTML`. The planned iCalendar export is not
-implemented yet; its text fields must be escaped according to the iCalendar
-format when FR-20 is implemented.
+with `textContent`, never `innerHTML`. Text in iCalendar exports is escaped
+according to the iCalendar format.
 
 ## 5. Response security headers
 

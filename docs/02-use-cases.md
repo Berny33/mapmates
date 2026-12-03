@@ -151,14 +151,11 @@ flowchart LR
 | Actor | Member |
 | Preconditions | The user is authenticated and is a member of the trip. |
 | Trigger | The member chooses to export the itinerary. |
-| Main flow | 1. The system verifies the member belongs to the trip. 2. The system loads only approved proposals and orders them by day and start time. 3. The system creates an iCalendar (`.ics`) file with one event for each approved activity, including its date, time, place, category and note when present. 4. The system returns the file as a download. |
+| Main flow | 1. The system verifies the member belongs to the trip. 2. The system loads only approved proposals and orders them by day and start time. 3. The system creates an iCalendar (`.ics`) file with one event for each approved activity, including its date, time, place and note when present. The event times are floating local times because trips do not store a timezone. 4. The system returns the file as a download. |
 | Alternative flows | A1. No approved proposals exist: the system returns a valid calendar with no events. |
 | Exceptions | E1. Not authenticated: 401. E2. User is not a member of the trip: 403. E3. Trip not found: 404. |
 | Postconditions | The member downloads the itinerary as an `.ics` file; no trip data is changed. |
 | Related | FR-20, BR-05 |
-
-This use case describes planned functionality; the export endpoint is not
-implemented yet.
 
 ### UC-13: Edit or delete trip
 
@@ -214,7 +211,7 @@ implemented yet.
 | UC-09 | Vote on proposal | Member | The member casts, changes or withdraws a vote while voting is open. | 401, 403, 404, 409 voting closed |
 | UC-10 | View proposals feed | Member | The member sees the trip's proposals with category, place, remaining voting time, votes and status. | 401, 403, 404 |
 | UC-11 | View itinerary and map | Member | The member sees the `approved` proposals by day and their places on the map. | 401, 403, 404 |
-| UC-12 | Export itinerary | Member | The member downloads the itinerary as an `.ics` file (planned). | 401, 403, 404 |
+| UC-12 | Export itinerary | Member | The member downloads approved activities as an `.ics` file. | 401, 403, 404 |
 | UC-13 | Edit or delete trip | Organizer | The organizer updates trip details or deletes the trip and its data. | 400 invalid data, 401, 403, 404 |
 | UC-14 | Manage invitation link | Organizer | The organizer generates, regenerates or revokes the invitation link. | 401, 403, 404, 409 solo trip |
 | UC-15 | Close voting early and resolve tie | Organizer | The organizer closes voting early or decides a tied proposal. | 401, 403, 404, 409 invalid state |

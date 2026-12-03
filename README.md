@@ -12,7 +12,7 @@ Course project for Web Systems Programming (Universidad Autonoma de Aguascalient
 | 1 | Planning: requirements, use cases, ER model, user stories, architecture, security plan, GitHub setup | Done |
 | 2 | US-01 Register, US-02 Log in and out, US-03 Create trip, US-04 List my trips | Done |
 | 3 | Invitation links, place search, proposals, voting, itinerary map, Render deployment and GitHub Actions CI | Implemented; automated E2E tests remain planned |
-| 4 | US-07 Leave trip, US-13 Edit or delete trip, US-14 Remove proposal, vote withdrawal and US-15 iCalendar export | US-07, US-13, US-14 and vote withdrawal are implemented; US-15 and release to `main` remain pending |
+| 4 | US-07 Leave trip, US-13 Edit or delete trip, US-14 Remove proposal, vote withdrawal and US-15 iCalendar export | Implemented; release to `main` remains pending |
 
 ## Stack
 
@@ -190,8 +190,11 @@ GitHub Actions runs lint, typecheck, build and the coverage test suite for pull 
 | `POST /api/trips/:tripId/proposals/:proposalId/close` | Yes | Close voting early (organizer only) | 200 |
 | `POST /api/trips/:tripId/proposals/:proposalId/resolve` | Yes | Resolve a tie (organizer only) | 200 |
 | `GET /api/trips/:tripId/itinerary` | Yes | List approved itinerary activities | 200 |
+| `GET /api/trips/:tripId/itinerary.ics` | Yes | Download approved itinerary as an iCalendar file | 200 |
 
-Errors use a single format: `{ "error": { "code": "...", "message": "...", "details": ... } }`. The iCalendar export (FR-20) is planned and does not have an API endpoint yet.
+Errors use one format:
+`{ "error": { "code": "...", "message": "...", "details": [{ "field": "...", "message": "..." }] } }`.
+Validation errors include the `details` array.
 
 Quick manual check (PowerShell, with the server running):
 
