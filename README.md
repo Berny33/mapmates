@@ -1,5 +1,5 @@
 # MapMates
-[![CI](https://github.com/Berny33/mapmates/actions/workflows/ci.yml/badge.svg)](https://github.com/Berny33/mapmates/actions/workflows/ci.yml) 
+[![CI](https://github.com/Berny33/mapmates/actions/workflows/ci.yml/badge.svg)](https://github.com/Berny33/mapmates/actions/workflows/ci.yml)
 
 Web platform to plan trips together or alone: propose places and activities, vote on them and see the resulting itinerary day by day on an interactive map.
 
@@ -11,7 +11,8 @@ Course project for Web Systems Programming (Universidad Autonoma de Aguascalient
 | --- | --- | --- |
 | 1 | Planning: requirements, use cases, ER model, user stories, architecture, security plan, GitHub setup | Done |
 | 2 | US-01 Register, US-02 Log in and out, US-03 Create trip, US-04 List my trips | Done |
-| 3 | Invitation links, proposals, voting, frontend, deployment, CI/CD and E2E tests | Planned |
+| 3 | Invitation links, place search, proposals, voting, itinerary map, Render deployment and GitHub Actions CI | Implemented; automated E2E tests remain planned |
+| 4 | US-07 Leave trip, US-13 Edit or delete trip, US-14 Remove proposal, vote withdrawal and US-15 iCalendar export | US-07, US-13, US-14 and vote withdrawal are implemented; US-15 and release to `main` remain pending |
 
 ## Stack
 
@@ -20,13 +21,13 @@ Course project for Web Systems Programming (Universidad Autonoma de Aguascalient
 - Sessions: `express-session` stored in PostgreSQL
 - Validation: Zod
 - Tests: Vitest and Supertest
-- Frontend (Sprint 3): HTML, CSS, JavaScript and Leaflet.js
-- External API (Sprint 3): Nominatim (OpenStreetMap)
+- Frontend: HTML, CSS, JavaScript and Leaflet.js
+- External API: Nominatim (OpenStreetMap)
 
 ## Prerequisites
 
-- Node.js 24 or later (npm is included)
-- PostgreSQL 13 or later, with the `psql` command available in the terminal
+- Node.js 24.x (npm is included)
+- PostgreSQL 16, with the `psql` command available in the terminal
 - Git
 
 Check them with:
@@ -66,7 +67,8 @@ CREATE DATABASE mapmates OWNER mapmates_app;
 CREATE DATABASE mapmates_test OWNER mapmates_app;
 ```
 
-Use only letters and digits in the password: symbols such as `@`, `:`, `/` or `#` break the connection URL. Type `\q` to leave `psql`.
+Choose a strong, unique password. If it contains characters reserved in URLs,
+percent-encode them in the database connection URL. Type `\q` to leave `psql`.
 
 The application uses `mapmates`; the tests use `mapmates_test`, which they empty before every test.
 
@@ -88,8 +90,10 @@ Copy-Item .env.example .env
 | `BCRYPT_ROUNDS` | Password hashing cost (optional, default 12) |
 | `AUTH_RATE_LIMIT` | Login and registration attempts per 15 minutes (optional, default 10) |
 | `GEOCODING_USER_AGENT` | Identifying User-Agent sent to Nominatim, including an application contact |
+| `DATABASE_SSL` | Enable TLS for PostgreSQL (optional; set to `true` on Render) |
+| `TRUST_PROXY` | Number of trusted proxy hops (set to `1` on Render) |
 
-Connection URLs look like `postgres://mapmates_app:<password>@localhost:5432/mapmates`.
+Connection URLs look like `postgres://mapmates_app:<url-encoded-password>@localhost:5432/mapmates`.
 
 Generate a value for `SESSION_SECRET`:
 
@@ -105,7 +109,12 @@ node --input-type=module -e "import { randomBytes } from 'node:crypto'; console.
 npm run migrate
 ```
 
-It prints `Applied: 001_initial_schema.sql` the first time and `Database is up to date` afterwards.
+The migration runner applies pending files in order. The current migrations are:
+
+1. `001_initial_schema.sql` - users, trips, memberships and sessions.
+2. `002_invitations.sql` - trip invitation links.
+3. `003_proposals.sql` - activity proposals.
+4. `004_proposal_votes.sql` - proposal votes.
 
 ### 5. Run the application
 
@@ -126,18 +135,19 @@ Open `http://localhost:3000/api/health`: it answers `{"status":"ok"}`.
 | `npm run typecheck` | Checks the TypeScript types |
 | `npm run lint` | Runs ESLint |
 | `npm run format` | Formats the code with Prettier |
-| `npm run build` | Compiles the application to `dist/` |
+| `npm run build` | Compiles the server to `backend/dist/` |
+| `npm start` | Starts the compiled server from `backend/dist/server.js` |
 
 ## Deployment
 
 Render deployment steps, environment variables, health checks and free-plan
 limitations are documented in [docs/deployment.md](docs/deployment.md).
 
-Public deployment URL: pending the first successful Render deployment.
+Public deployment URL: [MapMates on Render](https://mapmates-cxkq.onrender.com/).
 
 ## Tests
 
-The integration tests run against a real PostgreSQL database, not mocks, so database rules (keys, constraints, transactions) are tested too.
+The integration tests run against a real PostgreSQL database, not mocks, so database rules (keys, constraints, transactions) are tested too. Run commands from the repository root.
 
 1. Create the `mapmates_test` database and set `TEST_DATABASE_URL` in `.env` (steps 2 and 3).
 2. Run:
@@ -151,53 +161,7 @@ Safety guard: before any test starts, the test scripts stop with an error unless
 
 Each endpoint is tested for the successful flow, invalid input and access restrictions. The tests are named after the user stories and the security test cases (`ST-xx`) of the security plan.
 
-### Test results
-
-Last verified run (Sprint 2):
-
-```
-Test Files  8 passed (8)
-Tests  78 passed (78)
-```
-
-Coverage report (`npm run test:coverage`):
-
-```
-----------------|---------|----------|---------|---------|-------------------
-File            | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
-----------------|---------|----------|---------|---------|-------------------
-All files       |     100 |    88.37 |     100 |     100 |                   
- src            |     100 |      100 |     100 |     100 |                   
-  app.ts        |     100 |      100 |     100 |     100 |                   
- src/config     |     100 |    83.33 |     100 |     100 |                   
-  db.ts         |     100 |      100 |     100 |     100 |                   
-  session.ts    |     100 |       75 |     100 |     100 | 31                
- ...controllers |     100 |       50 |     100 |     100 |                   
-  ...troller.ts |     100 |       50 |     100 |     100 | 11-17             
-  ...troller.ts |     100 |      100 |     100 |     100 |                   
- ...middlewares |     100 |      100 |     100 |     100 |                   
-  ...Handler.ts |     100 |      100 |     100 |     100 |                   
-  rateLimit.ts  |     100 |      100 |     100 |     100 |                   
-  ...ireAuth.ts |     100 |      100 |     100 |     100 |                   
-  validate.ts   |     100 |      100 |     100 |     100 |                   
- src/models     |     100 |      100 |     100 |     100 |                   
-  trip.model.ts |     100 |      100 |     100 |     100 |                   
-  user.model.ts |     100 |      100 |     100 |     100 |                   
- src/routes     |     100 |       50 |     100 |     100 |                   
-  ....routes.ts |     100 |       50 |     100 |     100 | 16                
-  ....routes.ts |     100 |      100 |     100 |     100 |                   
- src/services   |     100 |    92.85 |     100 |     100 |                   
-  ...service.ts |     100 |       90 |     100 |     100 | 10                
-  ...service.ts |     100 |      100 |     100 |     100 |                   
- src/utils      |     100 |      100 |     100 |     100 |                   
-  AppError.ts   |     100 |      100 |     100 |     100 |                   
-  dbErrors.ts   |     100 |      100 |     100 |     100 |                   
-  session.ts    |     100 |      100 |     100 |     100 |                   
- src/validators |     100 |      100 |     100 |     100 |                   
-  ...idators.ts |     100 |      100 |     100 |     100 |                   
-  ...idators.ts |     100 |      100 |     100 |     100 |                   
-----------------|---------|----------|---------|---------|-------------------
-```
+GitHub Actions runs lint, typecheck, build and the coverage test suite for pull requests and pushes to `develop` and `main`. The latest test counts and coverage are available from the run; CI uploads the coverage report as an artifact.
 
 ## API
 
@@ -208,22 +172,39 @@ All files       |     100 |    88.37 |     100 |     100 |
 | `POST /api/auth/login` | No | Log in and start a session | 200 |
 | `POST /api/auth/logout` | Yes | Destroy the session | 204 |
 | `GET /api/auth/me` | Yes | Current user | 200 |
+| `GET /api/places/search?q={term}` | Yes | Search places through Nominatim | 200 |
+| `GET /api/invitations/:token` | Yes | Preview a trip invitation | 200 |
+| `POST /api/invitations/:token/join` | Yes | Join a trip with an invitation | 200 |
 | `POST /api/trips` | Yes | Create a solo or collaborative trip; the creator becomes its organizer | 201 |
 | `GET /api/trips` | Yes | List the trips of the user with their role | 200 |
+| `PATCH /api/trips/:tripId` | Yes | Update trip details (organizer only) | 200 |
+| `DELETE /api/trips/:tripId` | Yes | Delete a trip (organizer only) | 204 |
+| `DELETE /api/trips/:tripId/membership` | Yes | Leave a trip (member only) | 204 |
+| `GET /api/trips/:tripId/invitation` | Yes | Read invitation status (organizer only) | 200 |
+| `POST /api/trips/:tripId/invitation` | Yes | Generate an invitation (organizer only) | 201 |
+| `DELETE /api/trips/:tripId/invitation` | Yes | Revoke an invitation (organizer only) | 204 |
+| `GET /api/trips/:tripId/proposals` | Yes | List proposals and vote counts | 200 |
+| `POST /api/trips/:tripId/proposals` | Yes | Create a proposal | 201 |
+| `DELETE /api/trips/:tripId/proposals/:proposalId` | Yes | Remove a proposal (author or organizer) | 204 |
+| `POST /api/trips/:tripId/proposals/:proposalId/vote` | Yes | Cast, change or withdraw a vote | 200 |
+| `POST /api/trips/:tripId/proposals/:proposalId/close` | Yes | Close voting early (organizer only) | 200 |
+| `POST /api/trips/:tripId/proposals/:proposalId/resolve` | Yes | Resolve a tie (organizer only) | 200 |
+| `GET /api/trips/:tripId/itinerary` | Yes | List approved itinerary activities | 200 |
 
-Errors use a single format: `{ "error": { "code": "...", "message": "..." } }`.
+Errors use a single format: `{ "error": { "code": "...", "message": "...", "details": ... } }`. The iCalendar export (FR-20) is planned and does not have an API endpoint yet.
 
 Quick manual check (PowerShell, with the server running):
 
 ```powershell
-$body = '{"name":"Ana","email":"ana@example.com","password":"correct-horse-9"}'
-Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/auth/register -ContentType 'application/json' -Body $body
+$testPassword = Read-Host "Choose a temporary password for this local test"
+$registerBody = @{ name = "Ana"; email = "ana@example.com"; password = $testPassword } | ConvertTo-Json
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/auth/register -ContentType 'application/json' -Body $registerBody
 
-$login = '{"email":"ana@example.com","password":"correct-horse-9"}'
-Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/auth/login -ContentType 'application/json' -Body $login -SessionVariable s
+$loginBody = @{ email = "ana@example.com"; password = $testPassword } | ConvertTo-Json
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/auth/login -ContentType 'application/json' -Body $loginBody -SessionVariable s
 
-$trip = '{"name":"Paris","destination":"Paris, France","startDate":"2026-12-01","endDate":"2026-12-05","type":"collaborative"}'
-Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/trips -ContentType 'application/json' -Body $trip -WebSession $s
+$tripBody = @{ name = "Paris"; destination = "Paris, France"; startDate = "2026-12-01"; endDate = "2026-12-05"; type = "collaborative" } | ConvertTo-Json
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/trips -ContentType 'application/json' -Body $tripBody -WebSession $s
 
 Invoke-RestMethod -Uri http://localhost:3000/api/trips -WebSession $s
 ```
@@ -238,28 +219,27 @@ The Thunder Client extension for VS Code works too; it keeps cookies between req
 - All input is validated with Zod; fields that are not part of a schema are discarded.
 - Parameterized SQL queries only.
 - Every trip route requires a session; the user and the role always come from the session, never from the request body.
-- `helmet` headers, a 10 KB body limit and a rate limit on login and registration.
+- Helmet sets a Content Security Policy that serves scripts and styles from this origin and permits map tiles from `https://tile.openstreetmap.org`. The Referrer-Policy is `strict-origin-when-cross-origin`.
+- A 10 KB body limit and a rate limit on login and registration.
 - Secrets live in environment variables; `.env` is ignored by Git.
 
 ## Project structure
 
 ```
-db/
-|-- migrate.ts, migrate-cli.ts    migration runner
-|-- migrations/                   numbered SQL files
+backend/
+|-- db/                           migration runner and numbered SQL migrations
+|-- src/
+|   |-- routes/                   one file per resource
+|   |-- middlewares/              auth, validation, rate limit and errors
+|   |-- controllers/              HTTP layer
+|   |-- services/                 business rules and SQL queries
+|   |-- models/                   domain types and interfaces
+|   |-- validators/               Zod schemas
+|   |-- config/, utils/           database/session setup and helpers
+|-- tests/                        setup, helpers and integration tests
+frontend/                         static HTML, CSS and JavaScript
 docs/                             project documentation
-src/
-|-- app.ts, server.ts             Express app and HTTP server
-|-- config/                       database pool and session
-|-- routes/                       one file per resource
-|-- middlewares/                  auth, validation, rate limit, errors
-|-- controllers/                  HTTP layer
-|-- services/                     business rules
-|-- models/                       SQL queries
-|-- validators/                   Zod schemas
-|-- utils/                        errors and helpers
-tests/
-|-- setup/, helpers/, integration/
+.github/workflows/                CI workflow
 ```
 
 ## Documentation
@@ -271,9 +251,10 @@ tests/
 | [Data model](docs/03-er-model.md) | ER diagram, tables and constraints |
 | [Architecture](docs/04-architecture.md) | Structure, layers, routes, controllers, models and middlewares |
 | [Security plan](docs/05-security.md) | Validations, role-based access, secrets and security tests |
+| [Deployment](docs/deployment.md) | Render setup, environment variables, health checks and free-plan limits |
 
 ## Workflow
 
 - Gitflow: `main` (stable), `develop` (integration) and `feature/*` for each story or task.
-- Every change enters through a pull request linked to an issue.
+- Every change enters through a pull request linked to an issue; release changes move from `develop` to `main`.
 - Planning lives in GitHub: one milestone per sprint, issues for user stories and tasks, and a project board.

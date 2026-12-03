@@ -21,7 +21,7 @@ real-time chat, native mobile apps.
 | --- | --- |
 | Visitor | Not authenticated. Can only register or log in. |
 | User | Authenticated. Can create trips and join trips by invitation. |
-| Organizer | A user's role **within a specific trip**: the creator of the trip. Manages members, closes voting, assigns days. |
+| Organizer | A user's role **within a specific trip**: the creator of the trip. Manages trip details and invitations, closes voting, and resolves ties. |
 | Member | A user's role **within a specific trip**: can propose places and vote. |
 
 Roles are **per trip**, not global. In a solo trip, the creator is
@@ -31,45 +31,48 @@ automatically the organizer and the only member.
 
 Priority: **M** = Must, **S** = Should, **C** = Could.
 
-| ID | Requirement | Priority |
-| --- | --- | :---: |
-| FR-01 | A visitor can register with name, email and password. | M |
-| FR-02 | A user can log in and log out. | M |
-| FR-03 | A user can create a trip with name, destination, start date, end date and type (`solo` or `collaborative`). | M |
-| FR-04 | A user can list the trips they own or participate in. | M |
-| FR-05 | The organizer can edit a trip's name, destination and dates, or delete the trip. The trip type cannot be changed. | M |
-| FR-06 | The organizer can generate an invitation link/code for a collaborative trip, and can revoke it. | M |
-| FR-07 | A user with a valid invitation link can join the trip; a member can leave the trip. | M |
-| FR-08 | A trip has a maximum number of members (default 15). | S |
-| FR-09 | A member can search a place by name (external geocoding service) and create a proposal with place, category, proposed day, start time, end time, optional short note, and a voting duration. | M |
-| FR-10 | Each member can vote **for** or **against** each open proposal once, and can change or withdraw the vote while voting is open. | M |
-| FR-11 | Voting closes automatically at the proposal's deadline; the organizer can close it earlier. | M |
-| FR-12 | If a closed proposal ends in a tie, the organizer decides whether it is approved. | M |
-| FR-13 | In a solo trip, proposals are confirmed directly, without voting. | S |
-| FR-14 | When voting closes with a proposal approved, the proposal becomes part of the itinerary at its proposed day and time. | M |
-| FR-15 | If the trip dates change, proposals whose proposed day falls outside the new range are deleted, after the system shows how many would be removed and the organizer confirms. | M |
-| FR-16 | A member can view the trip's proposals as a feed showing category, place, remaining voting time and current votes. | M |
-| FR-17 | A member can view the itinerary day by day. | M |
-| FR-18 | The itinerary is displayed on an interactive map with one marker per place, filterable by day. | M |
-| FR-19 | The author of a proposal can remove it while its voting is open; the organizer can remove any proposal. | S |
-| FR-20 | A member can export the itinerary as an iCalendar (`.ics`) file. | S |
-| FR-21 | A member can export the itinerary as a printable/PDF view. | C |
-| FR-22 | A user can reset a forgotten password by email. | C |
-| FR-23 | The system prevents overlapping activities: a proposal cannot be created if its time interval overlaps an already approved activity of the trip. | M |
+Status reflects implementation in the current repository. **Partial** means some
+acceptance criteria remain incomplete.
+
+| ID | Requirement | Priority | Status |
+| --- | --- | :---: | --- |
+| FR-01 | A visitor can register with name, email and password. | M | Implemented |
+| FR-02 | A user can log in and log out. | M | Implemented |
+| FR-03 | A user can create a trip with name, destination, start date, end date and type (`solo` or `collaborative`). | M | Implemented |
+| FR-04 | A user can list the trips they own or participate in. | M | Implemented |
+| FR-05 | The organizer can edit a trip's name, destination and dates, or delete the trip. The trip type cannot be changed. | M | Implemented |
+| FR-06 | The organizer can generate an invitation link/code for a collaborative trip, and can revoke it. | M | Implemented |
+| FR-07 | A user with a valid invitation link can join the trip; a member can leave the trip. | M | Implemented |
+| FR-08 | A trip has a maximum number of members (default 15). | S | Implemented |
+| FR-09 | A member can search a place by name (external geocoding service) and create a proposal with place, category, proposed day, start time, end time, optional short note, and a voting duration. | M | Implemented |
+| FR-10 | Each member can vote **for** or **against** each open proposal once, and can change or withdraw the vote while voting is open. | M | Implemented |
+| FR-11 | Voting closes automatically at the proposal's deadline; the organizer can close it earlier. | M | Implemented |
+| FR-12 | If a closed proposal ends in a tie, the organizer decides whether it is approved. | M | Implemented |
+| FR-13 | In a solo trip, proposals are confirmed directly, without voting. | S | Implemented |
+| FR-14 | When voting closes with a proposal approved, the proposal becomes part of the itinerary at its proposed day and time. | M | Implemented |
+| FR-15 | If the trip dates change, proposals whose proposed day falls outside the new range are deleted, after the system shows how many would be removed and the organizer confirms. | M | Implemented |
+| FR-16 | A member can view the trip's proposals as a feed showing category, place, remaining voting time and current votes. | M | Implemented |
+| FR-17 | A member can view the itinerary day by day. | M | Implemented |
+| FR-18 | The itinerary is displayed on an interactive map with one marker per place, filterable by day. | M | Implemented |
+| FR-19 | The author of a proposal can remove it while its voting is open; the organizer can remove any proposal. | S | Implemented |
+| FR-20 | A member can export the itinerary as an iCalendar (`.ics`) file. | S | Planned |
+| FR-21 | A member can export the itinerary as a printable/PDF view. | C | Not implemented |
+| FR-22 | A user can reset a forgotten password by email. | C | Not implemented |
+| FR-23 | The system prevents overlapping activities: a proposal cannot be created if its time interval overlaps an already approved activity of the trip. | M | Implemented |
 
 ## 5. Non-functional requirements
 
-| ID | Category | Requirement |
-| --- | --- | --- |
-| NFR-01 | Security | Passwords are stored hashed (bcrypt or argon2), never in plain text. |
-| NFR-02 | Security | All input is validated on the server; responses use correct HTTP status codes. |
-| NFR-03 | Security | Secrets (database credentials, session/JWT key) live in environment variables and are never committed. |
-| NFR-04 | Security | Every protected endpoint checks authentication and authorization (role within the trip). |
-| NFR-05 | Usability | The UI is responsive (desktop, tablet, mobile), minimalist, dark tones with a single accent color. |
-| NFR-06 | Constraints | The external geocoding service (Nominatim) is used respecting its usage policy: at most 1 request per second and an identifying `User-Agent`; no search-as-you-type without debouncing. |
-| NFR-07 | Constraints | Only services with a real free tier and no credit card required. |
-| NFR-08 | Quality | Automated integration and E2E tests; at least 90% coverage at final delivery. |
-| NFR-09 | Maintainability | Separation of responsibilities (routes, controllers, models, middlewares) and Gitflow branching. |
+| ID | Category | Requirement | Status |
+| --- | --- | --- | --- |
+| NFR-01 | Security | Passwords are stored hashed (bcrypt or argon2), never in plain text. | Implemented |
+| NFR-02 | Security | All input is validated on the server; responses use correct HTTP status codes. | Implemented |
+| NFR-03 | Security | Secrets (database credentials, session/JWT key) live in environment variables and are never committed. | Implemented |
+| NFR-04 | Security | Every protected endpoint checks authentication and authorization (role within the trip). | Implemented |
+| NFR-05 | Usability | The UI is responsive (desktop, tablet, mobile), minimalist, dark tones with a single accent color. | Implemented |
+| NFR-06 | Constraints | The external geocoding service (Nominatim) is used respecting its usage policy: at most 1 request per second and an identifying `User-Agent`; no search-as-you-type without debouncing. | Implemented |
+| NFR-07 | Constraints | Only services with a real free tier and no credit card required. | Implemented |
+| NFR-08 | Quality | Automated integration and E2E tests; at least 90% coverage at final delivery. | Partial |
+| NFR-09 | Maintainability | Separation of responsibilities (routes, controllers, models, middlewares) and Gitflow branching. | Implemented |
 
 ## 6. Business rules
 

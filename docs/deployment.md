@@ -19,9 +19,8 @@ The repository root contains `render.yaml`. It defines:
 - A start command that runs database migrations before starting the web server.
 - `/api/health` as the deployment health check.
 
-The Blueprint targets `develop`. Merge the deployment changes into that branch
-before creating a Blueprint from it. For a stable release, change the service's
-deployment branch to `main` after the release is ready.
+The Blueprint targets `develop`, the current integration branch. Use `main` for
+the stable deployment after a release is ready.
 
 ## Create resources with a Blueprint
 
@@ -59,7 +58,7 @@ In the service's **Settings** page, configure:
 | Setting | Value |
 | --- | --- |
 | Runtime | Node |
-| Branch | `feature/render-deployment` while validating this task; switch to `develop` after its PR is merged |
+| Branch | `develop` until a stable release is ready; then use `main` |
 | Root Directory | Leave empty |
 | Build Command | `npm ci --include=dev && npm run build && npm prune --omit=dev` |
 | Start Command | `npm run migrate && npm start` |
@@ -203,6 +202,7 @@ before the database was deleted, that data cannot be recovered.
 
 ## Public URL
 
-After the first successful deployment, replace the public URL in the project
-README with the actual `https://<service-name>.onrender.com` address. Do not
-guess the service name or publish database URLs or secrets.
+The current public deployment is
+[https://mapmates-cxkq.onrender.com/](https://mapmates-cxkq.onrender.com/). Keep
+the README in sync if the Render service URL changes. Do not publish database
+URLs or secrets.
