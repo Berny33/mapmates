@@ -100,7 +100,7 @@ flowchart LR
 | Preconditions | The user is authenticated and is a member of the trip. |
 | Trigger | The member selects "for" or "against" on a proposal. |
 | Main flow | 1. The system finds the proposal. 2. The system checks the user is a member of the trip. 3. The system checks the proposal is `open` and its voting deadline has not passed (BR-03). 4. The system records the vote (or replaces the previous one). 5. The system updates and shows the vote count. |
-| Alternative flows | A1. The user already voted the same option: the vote is withdrawn. |
+| Alternative flows | A1. The member selects the same option again or selects "Withdraw vote": the existing vote is withdrawn. |
 | Exceptions | E1. Not authenticated: 401. E2. Not a member of the trip: 403. E3. Voting is not open (status other than `open`, or deadline passed): 409. E4. Proposal not found: 404. |
 | Postconditions | At most one vote per user exists for the proposal. |
 | Related | FR-10, BR-02, BR-03 |

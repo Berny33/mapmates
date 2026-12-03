@@ -578,6 +578,17 @@ function renderProposals(proposals) {
         actions.appendChild(button);
       });
 
+      if (proposal.userVote !== null) {
+        const withdrawButton = document.createElement('button');
+        withdrawButton.className = 'button button-secondary';
+        withdrawButton.type = 'button';
+        withdrawButton.textContent = 'Withdraw vote';
+        withdrawButton.addEventListener('click', () =>
+          castVote(proposal.id, proposal.userVote),
+        );
+        actions.appendChild(withdrawButton);
+      }
+
       item.appendChild(actions);
     } else {
       const closed = document.createElement('p');

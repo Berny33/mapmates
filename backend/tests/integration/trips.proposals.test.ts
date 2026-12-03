@@ -294,6 +294,20 @@ describe('proposal voting (US-09)', () => {
       userVote: 'against',
     });
 
+    await member.post(path).send({ value: 'for' }).expect(200, {
+      proposalId: proposal.body.id,
+      forVotes: 1,
+      againstVotes: 0,
+      userVote: 'for',
+    });
+
+    await member.post(path).send({ value: 'against' }).expect(200, {
+      proposalId: proposal.body.id,
+      forVotes: 0,
+      againstVotes: 1,
+      userVote: 'against',
+    });
+
     await member.post(path).send({ value: 'against' }).expect(200, {
       proposalId: proposal.body.id,
       forVotes: 0,
