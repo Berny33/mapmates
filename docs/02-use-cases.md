@@ -79,6 +79,19 @@ flowchart LR
 | Postconditions | The user is a member of the trip with the role `member`. The member count increases by one only if the user was not already a member. |
 | Related | FR-07, FR-08, BR-07, BR-08 |
 
+### UC-07: Leave a trip
+
+| Field | Description |
+| --- | --- |
+| Actor | Member |
+| Preconditions | The user is authenticated and is a member of the trip with the role `member`. |
+| Trigger | The member chooses to leave the trip. |
+| Main flow | 1. The system finds and locks the trip. 2. The system verifies the authenticated user is a member and is not the organizer. 3. The system removes the user's votes on open proposals. 4. The system removes the user's trip membership. |
+| Alternative flows | A1. The member cancels the confirmation: no changes are made. |
+| Exceptions | E1. Not authenticated: 401. E2. The user is not a member or is the organizer: 403. E3. Trip not found: 404. |
+| Postconditions | The user loses access to the trip. Their proposals remain, and votes on closed proposals are preserved. |
+| Related | FR-07, BR-01 |
+
 ### UC-08: Create proposal
 
 | Field | Description |

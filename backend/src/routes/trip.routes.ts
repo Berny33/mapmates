@@ -50,6 +50,12 @@ router
   .patch(validate(updateTripSchema), tripController.update)
   .delete(tripController.delete);
 
+router.delete(
+  '/:tripId/membership',
+  validate(tripParamsSchema, 'params'),
+  tripController.leave,
+);
+
 router.get(
   '/:tripId/itinerary',
   validate(proposalParamsSchema, 'params'),

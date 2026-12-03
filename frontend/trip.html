@@ -109,6 +109,27 @@
       </section>
 
       <section
+        class="form-card trip-management-card"
+        id="leaveTripSection"
+        aria-labelledby="leaveTripHeading"
+        hidden
+      >
+        <h2 id="leaveTripHeading">Leave trip</h2>
+        <p>
+          Leaving removes your membership and votes on open proposals. Your
+          proposals will remain in the trip.
+        </p>
+        <button
+          class="button button-secondary"
+          id="leaveTripButton"
+          type="button"
+        >
+          Leave trip
+        </button>
+        <p class="message" id="leaveTripStatus" aria-live="polite"></p>
+      </section>
+
+      <section
         class="proposal-result"
         id="proposalResult"
         aria-live="polite"

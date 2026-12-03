@@ -16,6 +16,9 @@ const tripEditStatus = document.getElementById('tripEditStatus');
 const saveTripButton = document.getElementById('saveTripButton');
 const deleteTripButton = document.getElementById('deleteTripButton');
 const deleteTripStatus = document.getElementById('deleteTripStatus');
+const leaveTripSection = document.getElementById('leaveTripSection');
+const leaveTripButton = document.getElementById('leaveTripButton');
+const leaveTripStatus = document.getElementById('leaveTripStatus');
 const placeSearchForm = document.getElementById('placeSearchForm');
 const placeSearchInput = document.getElementById('placeSearchInput');
 const searchPlacesButton = document.getElementById('searchPlacesButton');
@@ -75,6 +78,7 @@ function setTripDetails(details) {
   proposalDay.max = trip.endDate;
 
   tripManagement.hidden = trip.role !== 'organizer';
+  leaveTripSection.hidden = trip.role !== 'member';
   if (trip.role === 'organizer') {
     document.getElementById('editTripName').value = trip.name;
     document.getElementById('editTripDestination').value = trip.destination;
@@ -235,6 +239,38 @@ async function deleteTrip() {
     );
   } finally {
     deleteTripButton.disabled = false;
+  }
+}
+
+async function leaveTrip() {
+  const confirmed = window.confirm(
+    `Leave "${trip.name}"? You will lose access to this trip.`,
+  );
+  if (!confirmed) {
+    return;
+  }
+
+  leaveTripButton.disabled = true;
+  showStatus(leaveTripStatus, 'Leaving trip…');
+
+  try {
+    await requestJson(`/trips/${encodeURIComponent(tripId)}/membership`, {
+      method: 'DELETE',
+    });
+    window.location.assign('/trips.html');
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) {
+      redirectToLogin(`/trip.html?id=${encodeURIComponent(tripId)}`);
+      return;
+    }
+
+    showStatus(
+      leaveTripStatus,
+      error instanceof Error ? error.message : 'Unable to leave the trip.',
+      'error',
+    );
+  } finally {
+    leaveTripButton.disabled = false;
   }
 }
 
@@ -956,6 +992,8 @@ async function initialize() {
     if (currentTrip.role === 'organizer') {
       tripEditForm.addEventListener('submit', updateTrip);
       deleteTripButton.addEventListener('click', deleteTrip);
+    } else {
+      leaveTripButton.addEventListener('click', leaveTrip);
     }
     proposalWorkspace.hidden = false;
     placeSearchForm.addEventListener('submit', searchPlaces);
