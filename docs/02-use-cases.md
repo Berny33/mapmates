@@ -58,7 +58,7 @@ flowchart LR
 | UC-09 Vote on proposal | FR-10, BR-02, BR-03 |
 | UC-10 View proposals feed | FR-16 |
 | UC-11 View itinerary and map | FR-14, FR-17, FR-18 |
-| UC-12 Export itinerary | FR-20, FR-21 |
+| UC-12 Export itinerary | FR-20 |
 | UC-13 Edit or delete trip | FR-05, FR-15, BR-06, BR-13 |
 | UC-14 Manage invitation link | FR-06, BR-07 |
 | UC-15 Close voting early and resolve tie | FR-11, FR-12, FR-14, BR-04, BR-11 |
@@ -144,6 +144,22 @@ flowchart LR
 | Postconditions | The member can review the itinerary by day and place. |
 | Related | FR-14, FR-17, FR-18, NFR-05 |
 
+### UC-12: Export itinerary
+
+| Field | Description |
+| --- | --- |
+| Actor | Member |
+| Preconditions | The user is authenticated and is a member of the trip. |
+| Trigger | The member chooses to export the itinerary. |
+| Main flow | 1. The system verifies the member belongs to the trip. 2. The system loads only approved proposals and orders them by day and start time. 3. The system creates an iCalendar (`.ics`) file with one event for each approved activity, including its date, time, place, category and note when present. 4. The system returns the file as a download. |
+| Alternative flows | A1. No approved proposals exist: the system returns a valid calendar with no events. |
+| Exceptions | E1. Not authenticated: 401. E2. User is not a member of the trip: 403. E3. Trip not found: 404. |
+| Postconditions | The member downloads the itinerary as an `.ics` file; no trip data is changed. |
+| Related | FR-20, BR-05 |
+
+This use case describes planned functionality; the export endpoint is not
+implemented yet.
+
 ### UC-13: Edit or delete trip
 
 | Field | Description |
@@ -183,7 +199,7 @@ flowchart LR
 | Postconditions | The proposal and its votes are removed. If it was approved, it no longer appears in the itinerary. |
 | Related | FR-19, BR-05, BR-12 |
 
-## 5. Summary of the remaining use cases
+## 5. Use case summary
 
 | ID | Name | Actor | Description | Main errors |
 | --- | --- | --- | --- | --- |
@@ -192,13 +208,16 @@ flowchart LR
 | UC-03 | Log out | User | The user ends the current session. | 401 not authenticated |
 | UC-04 | Create trip | User | The user creates a trip (name, destination, dates, type). The creator becomes organizer. | 400 invalid data (e.g. end date before start date), 401 |
 | UC-05 | List my trips | User | The user sees the trips they own or participate in. | 401 |
+| UC-06 | Join trip via invitation link | User | The user previews a valid invitation and joins the collaborative trip. | 400 invalid token, 401, 404, 409 trip full |
 | UC-07 | Leave trip | Member | A member leaves a trip. The organizer cannot leave without deleting the trip. | 401, 403, 404 |
+| UC-08 | Create proposal | Member | The member searches for a place and proposes an activity with a day, time and optional note. | 400 invalid data, 401, 403, 404, 409 conflict, 429 or 502 geocoding |
+| UC-09 | Vote on proposal | Member | The member casts, changes or withdraws a vote while voting is open. | 401, 403, 404, 409 voting closed |
 | UC-10 | View proposals feed | Member | The member sees the trip's proposals with category, place, remaining voting time, votes and status. | 401, 403, 404 |
 | UC-11 | View itinerary and map | Member | The member sees the `approved` proposals by day and their places on the map. | 401, 403, 404 |
-| UC-12 | Export itinerary | Member | The member downloads the itinerary as an `.ics` file. | 401, 403, 404 |
-| UC-14 | Manage invitation link | Organizer | The organizer generates, regenerates or revokes the invitation link. | 401, 403, 404 |
-| UC-10 | View proposals feed | Member | The member sees the trip's proposals with category, place, remaining voting time, votes and status. | 401, 403, 404 |
-| UC-11 | View itinerary and map | Member | The member sees the `approved` proposals by day and their places on the map. | 401, 403, 404 |
+| UC-12 | Export itinerary | Member | The member downloads the itinerary as an `.ics` file (planned). | 401, 403, 404 |
+| UC-13 | Edit or delete trip | Organizer | The organizer updates trip details or deletes the trip and its data. | 400 invalid data, 401, 403, 404 |
+| UC-14 | Manage invitation link | Organizer | The organizer generates, regenerates or revokes the invitation link. | 401, 403, 404, 409 solo trip |
+| UC-15 | Close voting early and resolve tie | Organizer | The organizer closes voting early or decides a tied proposal. | 401, 403, 404, 409 invalid state |
 | UC-16 | Remove proposal | Member / Organizer | A member removes their own proposal while it is `open`; the organizer can remove any proposal at any time (BR-12). | 401, 403, 404, 409 author tries to remove a non-`open` proposal |
 
 ## 6. Proposal statuses
