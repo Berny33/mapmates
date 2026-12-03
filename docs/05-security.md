@@ -66,9 +66,10 @@ All fields are validated on the server and invalid input answers 400.
 | Vote `value` | `for` or `against` |
 | Search term `q` | 2 to 100 characters |
 
-Place searches are sent only by the backend to Nominatim with the configured
-identifying `GEOCODING_USER_AGENT`. The adapter enforces a one-second interval
-between upstream requests and does not log the search term.
+Place searches are sent only by the backend to Geoapify with the configured
+`GEOAPIFY_API_KEY`. The key is never sent to the browser or included in logs.
+The adapter enforces a one-second interval between upstream requests and does
+not log the search term or provider response body.
 
 Output handling: user text (names, notes, place names) is inserted into pages
 with `textContent`, never `innerHTML`. Text in iCalendar exports is escaped
@@ -141,5 +142,5 @@ requests send only the site's origin, not the page path or query string.
 | ST-21 | More login attempts than the limit allows | 429 |
 | ST-22 | Search tracked files and Git history for secrets; exclude local `.env` files | Nothing found |
 | ST-23 | Join with a malformed invitation token | 400; unauthenticated requests receive 401 first |
-| ST-24 | Search again before the Nominatim interval elapses or receive upstream 429 | 429 |
-| ST-25 | Nominatim is unavailable or returns an invalid response | 502 |
+| ST-24 | Search again before the geocoding adapter interval elapses or receive upstream 429 | 429 |
+| ST-25 | Geoapify is unavailable or returns an invalid response | 502 |

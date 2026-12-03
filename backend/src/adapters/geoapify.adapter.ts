@@ -3,23 +3,17 @@ import { AppError } from '../utils/AppError.ts';
 
 const MIN_REQUEST_INTERVAL_MS = 1000;
 const MAX_RESULTS = 5;
-const DIAGNOSTIC_RESPONSE_HEADERS = [
-  'server',
-  'via',
-  'retry-after',
-  'content-type',
-  'cf-ray',
-  'x-request-id',
-] as const;
 
-const nominatimResultSchema = z.array(
-  z.object({
-    display_name: z.string(),
-    lat: z.string(),
-    lon: z.string(),
-    name: z.string().nullish(),
-  }),
-);
+const geoapifyResponseSchema = z.object({
+  results: z.array(
+    z.object({
+      name: z.string().nullish(),
+      formatted: z.string(),
+      lat: z.number(),
+      lon: z.number(),
+    }),
+  ),
+});
 
 export interface PlaceSearchResult {
   placeName: string;
@@ -31,19 +25,19 @@ export interface GeocodingAdapter {
   searchPlaces(query: string): Promise<PlaceSearchResult[]>;
 }
 
-interface NominatimAdapterDependencies {
+interface GeoapifyAdapterDependencies {
   fetcher?: typeof fetch;
-  getUserAgent?: () => string | undefined;
+  getApiKey?: () => string | undefined;
   logger?: Pick<Console, 'error'>;
   now?: () => number;
 }
 
-export function createNominatimAdapter({
+export function createGeoapifyAdapter({
   fetcher = (...args) => fetch(...args),
-  getUserAgent = () => process.env.GEOCODING_USER_AGENT,
+  getApiKey = () => process.env.GEOAPIFY_API_KEY,
   logger = console,
   now = () => Date.now(),
-}: NominatimAdapterDependencies = {}): GeocodingAdapter {
+}: GeoapifyAdapterDependencies = {}): GeocodingAdapter {
   let lastRequestAt: number | null = null;
 
   return {
@@ -60,8 +54,8 @@ export function createNominatimAdapter({
         );
       }
 
-      const userAgent = getUserAgent()?.trim();
-      if (!userAgent) {
+      const apiKey = getApiKey()?.trim();
+      if (!apiKey) {
         throw new AppError(
           502,
           'GEOCODING_UNAVAILABLE',
@@ -72,31 +66,20 @@ export function createNominatimAdapter({
       lastRequestAt = currentTime;
 
       try {
-        const url = new URL('https://nominatim.openstreetmap.org/search');
-        url.searchParams.set('q', query);
-        url.searchParams.set('format', 'jsonv2');
+        const url = new URL('https://api.geoapify.com/v1/geocode/search');
+        url.searchParams.set('text', query);
+        url.searchParams.set('format', 'json');
         url.searchParams.set('limit', String(MAX_RESULTS));
-        url.searchParams.set('addressdetails', '0');
+        url.searchParams.set('apiKey', apiKey);
 
         const response = await fetcher(url, {
-          headers: {
-            Accept: 'application/json',
-            'User-Agent': userAgent,
-          },
+          headers: { Accept: 'application/json' },
           signal: AbortSignal.timeout(5000),
         });
 
         if (!response.ok) {
-          const responseHeaders = Object.fromEntries(
-            DIAGNOSTIC_RESPONSE_HEADERS.flatMap((header) => {
-              const value = response.headers.get(header);
-              return value === null ? [] : [[header, value.slice(0, 200)]];
-            }),
-          );
-
-          logger.error('Nominatim returned a non-success status', {
+          logger.error('Geoapify returned a non-success status', {
             status: response.status,
-            headers: responseHeaders,
           });
 
           if (response.status === 429) {
@@ -114,9 +97,13 @@ export function createNominatimAdapter({
           );
         }
 
-        const parsed = nominatimResultSchema.safeParse(await response.json());
-        if (!parsed.success) {
-          logger.error('Nominatim returned an invalid response payload');
+        let payload: unknown;
+        try {
+          payload = await response.json();
+        } catch (error) {
+          logger.error('Geoapify returned invalid JSON', {
+            errorName: error instanceof Error ? error.name : typeof error,
+          });
           throw new AppError(
             502,
             'GEOCODING_UNAVAILABLE',
@@ -124,10 +111,20 @@ export function createNominatimAdapter({
           );
         }
 
-        return parsed.data.flatMap((place) => {
-          const latitude = Number(place.lat);
-          const longitude = Number(place.lon);
-          const placeName = (place.name?.trim() || place.display_name.trim())
+        const parsed = geoapifyResponseSchema.safeParse(payload);
+        if (!parsed.success) {
+          logger.error('Geoapify returned an invalid response payload');
+          throw new AppError(
+            502,
+            'GEOCODING_UNAVAILABLE',
+            'Place search returned invalid results',
+          );
+        }
+
+        return parsed.data.results.flatMap((place) => {
+          const latitude = place.lat;
+          const longitude = place.lon;
+          const placeName = (place.name?.trim() || place.formatted.trim())
             .slice(0, 200)
             .trim();
 
@@ -150,7 +147,7 @@ export function createNominatimAdapter({
           throw error;
         }
 
-        logger.error('Nominatim request failed', {
+        logger.error('Geoapify request failed', {
           errorName: error instanceof Error ? error.name : typeof error,
         });
 
@@ -164,4 +161,4 @@ export function createNominatimAdapter({
   };
 }
 
-export const nominatimAdapter = createNominatimAdapter();
+export const geoapifyAdapter = createGeoapifyAdapter();

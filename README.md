@@ -22,7 +22,7 @@ Course project for Web Systems Programming (Universidad Autonoma de Aguascalient
 - Validation: Zod
 - Tests: Vitest and Supertest
 - Frontend: HTML, CSS, JavaScript and Leaflet.js
-- External API: Nominatim (OpenStreetMap)
+- External API: Geoapify Geocoding API
 
 ## Prerequisites
 
@@ -89,7 +89,7 @@ Copy-Item .env.example .env
 | `SESSION_SECRET` | Long random value that signs the session cookie |
 | `BCRYPT_ROUNDS` | Password hashing cost (optional, default 12) |
 | `AUTH_RATE_LIMIT` | Login and registration attempts per 15 minutes (optional, default 10) |
-| `GEOCODING_USER_AGENT` | Identifying User-Agent sent to Nominatim, including an application contact |
+| `GEOAPIFY_API_KEY` | Server-side API key for Geoapify geocoding |
 | `DATABASE_SSL` | Enable TLS for PostgreSQL (optional; set to `true` on Render) |
 | `TRUST_PROXY` | Number of trusted proxy hops (set to `1` on Render) |
 
@@ -172,7 +172,7 @@ GitHub Actions runs lint, typecheck, build and the coverage test suite for pull 
 | `POST /api/auth/login` | No | Log in and start a session | 200 |
 | `POST /api/auth/logout` | Yes | Destroy the session | 204 |
 | `GET /api/auth/me` | Yes | Current user | 200 |
-| `GET /api/places/search?q={term}` | Yes | Search places through Nominatim | 200 |
+| `GET /api/places/search?q={term}` | Yes | Search places through Geoapify | 200 |
 | `GET /api/invitations/:token` | Yes | Preview a trip invitation | 200 |
 | `POST /api/invitations/:token/join` | Yes | Join a trip with an invitation | 200 |
 | `POST /api/trips` | Yes | Create a solo or collaborative trip; the creator becomes its organizer | 201 |

@@ -2,13 +2,13 @@
 
 ## 1. Overview
 
-MapMates is a single-origin web application. Express serves the static frontend (HTML, CSS, JavaScript and Leaflet) and a JSON REST API under `/api`. The API stores data in PostgreSQL. The external geocoding service (Nominatim) is called only from the backend.
+MapMates is a single-origin web application. Express serves the static frontend (HTML, CSS, JavaScript and Leaflet) and a JSON REST API under `/api`. The API stores data in PostgreSQL. The external geocoding service (Geoapify) is called only from the backend.
 
 ```mermaid
 flowchart LR
     B["Browser"] --> E["Express: static files and /api"]
     E --> P[("PostgreSQL")]
-    E --> N["Nominatim (OpenStreetMap)"]
+    E --> N["Geoapify Geocoding API"]
 ```
 
 ## 2. Technology
@@ -63,8 +63,8 @@ mapmates/
 
 `app.ts` is separate from `server.ts` so integration tests can load the app without opening a port.
 
-The Nominatim adapter sends the configured `GEOCODING_USER_AGENT`, limits
-upstream searches to one request per second per server process, and maps
+The Geoapify adapter reads `GEOAPIFY_API_KEY` from the server environment,
+limits upstream searches to one request per second per server process, and maps
 upstream rate limiting to 429 and service failures to 502.
 
 ## 4. Layers and responsibilities
@@ -75,7 +75,7 @@ upstream rate limiting to 429 and service failures to 502.
 | Middlewares | Authentication, trip membership and role checks, input validation, rate limiting, error handling | Access the database for business decisions |
 | Controllers | Read the request, call a service, build the HTTP response and status code | Contain SQL or business rules |
 | Services | Business rules: overlap check, voting window, status transitions, member limit | Know about `req` or `res` |
-| Adapters | Wrap an external service (Nominatim) behind an interface so it can be replaced or faked in tests | Contain business rules |
+| Adapters | Wrap an external service (Geoapify) behind an interface so it can be replaced or faked in tests | Contain business rules |
 | Models | SQL queries with parameters; one module per table | Contain business rules |
 | Validators | Describe the valid shape of each request | Perform authorization |
 

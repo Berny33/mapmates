@@ -27,7 +27,7 @@ services:
         value: '12'
       - key: AUTH_RATE_LIMIT
         value: '10'
-      - key: GEOCODING_USER_AGENT
+      - key: GEOAPIFY_API_KEY
         sync: false
 
 databases:

@@ -69,7 +69,7 @@ acceptance criteria remain incomplete.
 | NFR-03 | Security | Secrets (database credentials, session/JWT key) live in environment variables and are never committed. | Implemented |
 | NFR-04 | Security | Every protected endpoint checks authentication and authorization (role within the trip). | Implemented |
 | NFR-05 | Usability | The UI is responsive (desktop, tablet, mobile), minimalist, dark tones with a single accent color. | Implemented |
-| NFR-06 | Constraints | The external geocoding service (Nominatim) is used respecting its usage policy: at most 1 request per second and an identifying `User-Agent`; no search-as-you-type without debouncing. | Implemented |
+| NFR-06 | Constraints | Place searches use Geoapify through the backend with a server-side API key, respect provider limits, and run only after explicit submission (no search-as-you-type). | Implemented |
 | NFR-07 | Constraints | Only services with a real free tier and no credit card required. | Implemented |
 | NFR-08 | Quality | Automated integration and E2E tests; at least 90% coverage at final delivery. | Partial |
 | NFR-09 | Maintainability | Separation of responsibilities (routes, controllers, models, middlewares) and Gitflow branching. | Implemented |
