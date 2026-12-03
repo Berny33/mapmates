@@ -2,6 +2,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import helmet from 'helmet';
+import { pool } from './config/db.ts';
 import { sessionMiddleware } from './config/session.ts';
 import { errorHandler, notFound } from './middlewares/errorHandler.ts';
 import authRoutes from './routes/auth.routes.ts';
@@ -10,6 +11,18 @@ import placeRoutes from './routes/place.routes.ts';
 import tripRoutes from './routes/trip.routes.ts';
 
 const app = express();
+const trustProxy = process.env.TRUST_PROXY?.trim();
+
+if (trustProxy) {
+  const proxyHops = Number(trustProxy);
+
+  if (!Number.isSafeInteger(proxyHops) || proxyHops < 0) {
+    throw new Error('TRUST_PROXY must be a non-negative integer');
+  }
+
+  app.set('trust proxy', proxyHops);
+}
+
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 const frontendDir = path.join(dirname, '..', '..', 'frontend');
 const leafletDir = path.join(
@@ -58,7 +71,8 @@ app.get(Object.keys(pages), (req, res, next) => {
   res.sendFile(path.join(frontendDir, page));
 });
 
-app.get('/api/health', (_req, res) => {
+app.get('/api/health', async (_req, res) => {
+  await pool.query('SELECT 1');
   res.status(200).json({ status: 'ok' });
 });
 

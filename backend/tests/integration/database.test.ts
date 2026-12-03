@@ -43,6 +43,47 @@ describe('database configuration', () => {
       vi.resetModules();
     }
   });
+
+  it('enables TLS with certificate verification disabled when DATABASE_SSL is true', async () => {
+    const originalDatabaseSsl = process.env.DATABASE_SSL;
+    process.env.DATABASE_SSL = 'true';
+    vi.resetModules();
+
+    try {
+      const { pool: sslPool } = await import('../../src/config/db.ts');
+
+      expect(sslPool.options.ssl).toEqual({ rejectUnauthorized: false });
+      await sslPool.end();
+    } finally {
+      if (originalDatabaseSsl === undefined) {
+        delete process.env.DATABASE_SSL;
+      } else {
+        process.env.DATABASE_SSL = originalDatabaseSsl;
+      }
+
+      vi.resetModules();
+    }
+  });
+
+  it('rejects an invalid DATABASE_SSL value', async () => {
+    const originalDatabaseSsl = process.env.DATABASE_SSL;
+    process.env.DATABASE_SSL = 'sometimes';
+    vi.resetModules();
+
+    try {
+      await expect(import('../../src/config/db.ts')).rejects.toThrow(
+        'DATABASE_SSL must be true or false',
+      );
+    } finally {
+      if (originalDatabaseSsl === undefined) {
+        delete process.env.DATABASE_SSL;
+      } else {
+        process.env.DATABASE_SSL = originalDatabaseSsl;
+      }
+
+      vi.resetModules();
+    }
+  });
 });
 
 describe('database isolation', () => {
