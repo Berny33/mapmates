@@ -10,6 +10,12 @@ const tripId = new URLSearchParams(window.location.search).get('id');
 const tripName = document.getElementById('tripName');
 const tripSummary = document.getElementById('tripSummary');
 const tripPageStatus = document.getElementById('tripPageStatus');
+const tripManagement = document.getElementById('tripManagement');
+const tripEditForm = document.getElementById('tripEditForm');
+const tripEditStatus = document.getElementById('tripEditStatus');
+const saveTripButton = document.getElementById('saveTripButton');
+const deleteTripButton = document.getElementById('deleteTripButton');
+const deleteTripStatus = document.getElementById('deleteTripStatus');
 const placeSearchForm = document.getElementById('placeSearchForm');
 const placeSearchInput = document.getElementById('placeSearchInput');
 const searchPlacesButton = document.getElementById('searchPlacesButton');
@@ -67,6 +73,169 @@ function setTripDetails(details) {
   const proposalDay = document.getElementById('proposalDay');
   proposalDay.min = trip.startDate;
   proposalDay.max = trip.endDate;
+
+  tripManagement.hidden = trip.role !== 'organizer';
+  if (trip.role === 'organizer') {
+    document.getElementById('editTripName').value = trip.name;
+    document.getElementById('editTripDestination').value = trip.destination;
+    document.getElementById('editTripStartDate').value = trip.startDate;
+    document.getElementById('editTripEndDate').value = trip.endDate;
+  }
+}
+
+function clearTripFieldErrors() {
+  tripEditForm.querySelectorAll('[data-trip-error-for]').forEach((node) => {
+    node.textContent = '';
+  });
+  tripEditForm.querySelectorAll('[aria-invalid="true"]').forEach((input) => {
+    input.removeAttribute('aria-invalid');
+  });
+}
+
+function showTripFieldErrors(details) {
+  if (!Array.isArray(details)) {
+    return;
+  }
+
+  details.forEach((detail) => {
+    if (
+      typeof detail.field !== 'string' ||
+      typeof detail.message !== 'string'
+    ) {
+      return;
+    }
+
+    const input = tripEditForm.elements.namedItem(detail.field);
+    const errorNode = Array.from(
+      tripEditForm.querySelectorAll('[data-trip-error-for]'),
+    ).find((node) => node.dataset.tripErrorFor === detail.field);
+
+    if (input instanceof HTMLElement && errorNode) {
+      input.setAttribute('aria-invalid', 'true');
+      errorNode.textContent = detail.message;
+    }
+  });
+}
+
+async function updateTripRequest(payload) {
+  let expectedProposalCount;
+
+  while (true) {
+    const requestBody = { ...payload };
+    if (expectedProposalCount !== undefined) {
+      requestBody.confirmOutOfRangeProposalDeletion = true;
+      requestBody.expectedOutOfRangeProposalCount = expectedProposalCount;
+    }
+
+    try {
+      return await requestJson(`/trips/${encodeURIComponent(tripId)}`, {
+        method: 'PATCH',
+        body: JSON.stringify(requestBody),
+      });
+    } catch (error) {
+      if (
+        !(error instanceof ApiError) ||
+        error.code !== 'OUT_OF_RANGE_PROPOSALS'
+      ) {
+        throw error;
+      }
+
+      const proposalCount = error.details?.proposalCount;
+      if (!Number.isInteger(proposalCount) || proposalCount < 0) {
+        throw error;
+      }
+
+      const confirmed = window.confirm(
+        `Changing these dates will delete ${proposalCount} proposal(s) and their votes. Continue?`,
+      );
+      if (!confirmed) {
+        return null;
+      }
+
+      expectedProposalCount = proposalCount;
+    }
+  }
+}
+
+async function updateTrip(event) {
+  event.preventDefault();
+  clearTripFieldErrors();
+
+  if (!tripEditForm.reportValidity()) {
+    return;
+  }
+
+  const formData = new FormData(tripEditForm);
+  const payload = {
+    name: String(formData.get('name') || ''),
+    destination: String(formData.get('destination') || ''),
+    startDate: String(formData.get('startDate') || ''),
+    endDate: String(formData.get('endDate') || ''),
+  };
+
+  saveTripButton.disabled = true;
+  showStatus(tripEditStatus, 'Saving trip changes…');
+
+  try {
+    const updatedTrip = await updateTripRequest(payload);
+    if (!updatedTrip) {
+      showStatus(tripEditStatus, 'No changes were made.');
+      return;
+    }
+
+    setTripDetails(updatedTrip);
+    showStatus(tripEditStatus, 'Trip updated.', 'success');
+    await loadProposals();
+    await loadApprovedActivities();
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) {
+      redirectToLogin(`/trip.html?id=${encodeURIComponent(tripId)}`);
+      return;
+    }
+
+    if (error instanceof ApiError) {
+      showTripFieldErrors(error.details);
+    }
+    showStatus(
+      tripEditStatus,
+      error instanceof Error ? error.message : 'Unable to update the trip.',
+      'error',
+    );
+  } finally {
+    saveTripButton.disabled = false;
+  }
+}
+
+async function deleteTrip() {
+  const confirmed = window.confirm(
+    `Permanently delete "${trip.name}" and all its members, invitations, proposals, and votes?`,
+  );
+  if (!confirmed) {
+    return;
+  }
+
+  deleteTripButton.disabled = true;
+  showStatus(deleteTripStatus, 'Deleting trip…');
+
+  try {
+    await requestJson(`/trips/${encodeURIComponent(tripId)}`, {
+      method: 'DELETE',
+    });
+    window.location.assign('/trips.html');
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) {
+      redirectToLogin(`/trip.html?id=${encodeURIComponent(tripId)}`);
+      return;
+    }
+
+    showStatus(
+      deleteTripStatus,
+      error instanceof Error ? error.message : 'Unable to delete the trip.',
+      'error',
+    );
+  } finally {
+    deleteTripButton.disabled = false;
+  }
 }
 
 function selectPlace(place, button) {
@@ -773,6 +942,10 @@ async function initialize() {
     }
 
     setTripDetails(currentTrip);
+    if (currentTrip.role === 'organizer') {
+      tripEditForm.addEventListener('submit', updateTrip);
+      deleteTripButton.addEventListener('click', deleteTrip);
+    }
     proposalWorkspace.hidden = false;
     placeSearchForm.addEventListener('submit', searchPlaces);
     proposalForm.addEventListener('submit', createProposal);

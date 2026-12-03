@@ -21,7 +21,11 @@ import {
   proposalResolutionSchema,
   proposalVoteSchema,
 } from '../validators/proposal.validators.ts';
-import { createTripSchema } from '../validators/trip.validators.ts';
+import {
+  createTripSchema,
+  tripParamsSchema,
+  updateTripSchema,
+} from '../validators/trip.validators.ts';
 
 const router = Router();
 
@@ -39,6 +43,12 @@ router.use(requireAuth);
 router.post('/', validate(createTripSchema), tripController.create);
 
 router.get('/', tripController.list);
+
+router
+  .route('/:tripId')
+  .all(validate(tripParamsSchema, 'params'))
+  .patch(validate(updateTripSchema), tripController.update)
+  .delete(tripController.delete);
 
 router.get(
   '/:tripId/itinerary',

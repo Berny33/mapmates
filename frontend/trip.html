@@ -35,6 +35,80 @@
       </section>
 
       <section
+        class="form-card trip-management-card"
+        id="tripManagement"
+        aria-labelledby="tripManagementHeading"
+        hidden
+      >
+        <h2 id="tripManagementHeading">Manage trip</h2>
+        <p>Update the trip details or permanently delete this trip.</p>
+        <form id="tripEditForm" class="trip-form" novalidate>
+          <div class="field">
+            <label for="editTripName">Trip name</label>
+            <input
+              class="input"
+              id="editTripName"
+              name="name"
+              type="text"
+              maxlength="100"
+              required
+            />
+            <span class="field-error" data-trip-error-for="name"></span>
+          </div>
+          <div class="field">
+            <label for="editTripDestination">Destination</label>
+            <input
+              class="input"
+              id="editTripDestination"
+              name="destination"
+              type="text"
+              maxlength="100"
+              required
+            />
+            <span class="field-error" data-trip-error-for="destination"></span>
+          </div>
+          <div class="date-row">
+            <div class="field">
+              <label for="editTripStartDate">Start date</label>
+              <input
+                class="input"
+                id="editTripStartDate"
+                name="startDate"
+                type="date"
+                required
+              />
+              <span class="field-error" data-trip-error-for="startDate"></span>
+            </div>
+            <div class="field">
+              <label for="editTripEndDate">End date</label>
+              <input
+                class="input"
+                id="editTripEndDate"
+                name="endDate"
+                type="date"
+                required
+              />
+              <span class="field-error" data-trip-error-for="endDate"></span>
+            </div>
+          </div>
+          <button class="button button-primary" id="saveTripButton" type="submit">
+            Save changes
+          </button>
+          <p class="message" id="tripEditStatus" aria-live="polite"></p>
+        </form>
+        <div class="trip-management-actions">
+          <button
+            class="button button-secondary"
+            id="deleteTripButton"
+            type="button"
+          >
+            Delete trip
+          </button>
+          <p class="message" id="deleteTripStatus" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section
         class="proposal-result"
         id="proposalResult"
         aria-live="polite"

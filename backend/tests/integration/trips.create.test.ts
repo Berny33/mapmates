@@ -2,7 +2,10 @@ import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import app from '../../src/app.ts';
 import { pool } from '../../src/config/db.ts';
-import { createTripService } from '../../src/services/trip.service.ts';
+import {
+  createTripService,
+  tripModel,
+} from '../../src/services/trip.service.ts';
 import { buildUser, loginAs } from '../helpers/auth.ts';
 
 const validTrip = {
@@ -203,10 +206,10 @@ describe('trip service', () => {
   it('rethrows unexpected database errors', async () => {
     const service = createTripService({
       tripModel: {
+        ...tripModel,
         createWithOrganizer: async () => {
           throw new Error('database is down');
         },
-        listForUser: async () => [],
       },
     });
 
