@@ -48,5 +48,14 @@ export function createTripController(tripService: TripService) {
 
       res.status(204).end();
     },
+
+    async leave(req: Request, res: Response): Promise<void> {
+      await tripService.leaveTrip(
+        getAuthenticatedUserId(req),
+        getTripId(req),
+      );
+
+      res.status(204).end();
+    },
   };
 }

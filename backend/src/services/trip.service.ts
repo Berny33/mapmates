@@ -175,6 +175,35 @@ export const tripModel = {
   async delete(client: PoolClient, tripId: string): Promise<void> {
     await client.query('DELETE FROM trips WHERE id = $1', [tripId]);
   },
+
+  async deleteOpenProposalVotes(
+    client: PoolClient,
+    tripId: string,
+    userId: string,
+  ): Promise<void> {
+    await client.query(
+      `DELETE FROM proposal_votes AS votes
+        USING proposals
+        WHERE votes.proposal_id = proposals.id
+          AND proposals.trip_id = $1
+          AND proposals.status = 'open'
+          AND votes.user_id = $2`,
+      [tripId, userId],
+    );
+  },
+
+  async deleteMembership(
+    client: PoolClient,
+    tripId: string,
+    userId: string,
+  ): Promise<void> {
+    await client.query(
+      `DELETE FROM trip_members
+        WHERE trip_id = $1
+          AND user_id = $2`,
+      [tripId, userId],
+    );
+  },
 };
 
 interface TripServiceDependencies {
@@ -188,6 +217,8 @@ interface TripServiceDependencies {
     | 'deleteOutOfRangeProposals'
     | 'update'
     | 'delete'
+    | 'deleteOpenProposalVotes'
+    | 'deleteMembership'
   >;
 }
 
@@ -313,6 +344,31 @@ export function createTripService({ tripModel }: TripServiceDependencies) {
         const trip = await tripModel.findForUpdate(client, tripId, userId);
         assertOrganizer(trip);
         await tripModel.delete(client, tripId);
+      });
+    },
+
+    async leaveTrip(userId: string, tripId: string): Promise<void> {
+      await tripModel.withTransaction(async (client) => {
+        const trip = await tripModel.findForUpdate(client, tripId, userId);
+
+        if (!trip) {
+          throw new AppError(404, 'NOT_FOUND', 'Trip not found');
+        }
+
+        if (!trip.role) {
+          throw new AppError(403, 'FORBIDDEN', 'You are not a trip member');
+        }
+
+        if (trip.role === 'organizer') {
+          throw new AppError(
+            403,
+            'FORBIDDEN',
+            'The trip organizer cannot leave the trip',
+          );
+        }
+
+        await tripModel.deleteOpenProposalVotes(client, tripId, userId);
+        await tripModel.deleteMembership(client, tripId, userId);
       });
     },
   };
