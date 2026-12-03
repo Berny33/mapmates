@@ -727,6 +727,30 @@ input:focus-visible {
   width: min(52rem, 100%);
 }
 
+.trip-management-card {
+  margin-bottom: 1.5rem;
+}
+
+.trip-management-card h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+}
+
+.trip-management-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.trip-management-actions .message {
+  flex-basis: 100%;
+}
+
 .proposal-result {
   width: min(52rem, 100%);
   margin: 0 auto 1.5rem;
