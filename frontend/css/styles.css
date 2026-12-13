@@ -1316,6 +1316,140 @@ fieldset {
   color: var(--success);
 }
 
+.trips-page .content-heading {
+  align-items: flex-end;
+  margin-bottom: clamp(1.75rem, 4vw, 2.5rem);
+}
+
+.trips-page .trip-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  align-items: stretch;
+  gap: clamp(1rem, 2vw, 1.25rem);
+  transition: opacity 0.18s ease;
+}
+
+.trips-page .trip-grid[aria-busy='true'] {
+  opacity: 0.55;
+}
+
+.trips-page .trip-card {
+  min-width: 0;
+  min-height: 12rem;
+  gap: 0.75rem;
+  padding: 1.25rem;
+}
+
+.trips-page .trip-card-top,
+.trips-page .trip-card-top > div {
+  min-width: 0;
+}
+
+.trips-page .trip-card h2 {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: 1.125rem;
+  line-height: 1.35;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.trips-page .trip-dates,
+.trips-page .trip-destination {
+  margin-top: 0.4rem;
+}
+
+.trips-page .trip-destination {
+  overflow-wrap: anywhere;
+}
+
+.trips-page .trip-card-footer {
+  margin-top: 0.65rem;
+  padding-top: 0.7rem;
+}
+
+.trips-page .invitation-controls {
+  gap: 0.55rem;
+  margin-top: 0.65rem;
+  padding-top: 0.65rem;
+}
+
+.trips-page .trip-role {
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.trips-page .trip-open,
+.trips-page .invitation-toggle,
+.trips-page .invitation-copy,
+.trips-page .invitation-actions .button {
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s ease;
+}
+
+.trips-page .trip-open:active,
+.trips-page .invitation-toggle:active,
+.trips-page .invitation-copy:active,
+.trips-page .invitation-actions .button:active {
+  transform: scale(0.98);
+}
+
+.trips-page .trip-card:focus-within {
+  border-color: rgba(59, 130, 246, 0.5);
+  box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.16);
+}
+
+.trips-page .dashboard-status:not(:empty) {
+  margin: -1rem 0 1.25rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.trips-page .dashboard-status.success {
+  border-color: rgba(183, 240, 199, 0.22);
+  background: rgba(183, 240, 199, 0.06);
+}
+
+.trips-page .dashboard-status.error {
+  border-color: rgba(255, 180, 171, 0.24);
+  background: rgba(255, 180, 171, 0.06);
+}
+
+.trips-page .empty-state {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: clamp(2.5rem, 6vw, 4rem) 1.5rem;
+  border-style: solid;
+  background:
+    radial-gradient(ellipse at top, rgba(59, 130, 246, 0.08), transparent 70%),
+    rgba(19, 19, 20, 0.55);
+}
+
+.trips-page .empty-state h2 {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 3vw, 1.5rem);
+}
+
+.trips-page .empty-state p {
+  max-width: 32rem;
+  margin: 0 0 0.5rem;
+  line-height: 1.6;
+}
+
 @media (max-width: 960px) {
   .trip-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1365,6 +1499,23 @@ fieldset {
   .content-actions .button {
     width: 100%;
   }
+
+  .trips-page .content-heading {
+    align-items: stretch;
+  }
+
+  .trips-page .content-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .trips-page .content-actions .button {
+    min-width: 0;
+    padding-right: 0.75rem;
+    padding-left: 0.75rem;
+    white-space: nowrap;
+  }
 }
 
 @media (max-width: 480px) {
@@ -1383,6 +1534,10 @@ fieldset {
 
   .content-actions {
     justify-content: flex-end;
+  }
+
+  .trips-page .content-actions {
+    justify-content: initial;
   }
 
   .content-heading h1 {
@@ -1416,5 +1571,16 @@ fieldset {
   *::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .trips-page .trip-card:hover {
+    transform: none;
+  }
+
+  .trips-page .trip-open:active,
+  .trips-page .invitation-toggle:active,
+  .trips-page .invitation-copy:active,
+  .trips-page .invitation-actions .button:active {
+    transform: none;
   }
 }
