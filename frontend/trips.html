@@ -23,7 +23,7 @@
       </div>
     </header>
 
-    <main class="content-shell">
+    <main class="content-shell trips-page">
       <div class="content-heading">
         <h1>My trips</h1>
         <div class="content-actions">
@@ -35,12 +35,18 @@
         </div>
       </div>
 
-      <p class="message" id="tripStatus" aria-live="polite"></p>
+      <p
+        class="message dashboard-status"
+        id="tripStatus"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      ></p>
       <section
         class="trip-grid"
         id="tripList"
         aria-label="Your trips"
-        aria-live="polite"
+        aria-busy="true"
       ></section>
     </main>
 

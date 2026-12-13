@@ -299,15 +299,18 @@ function renderTrips(trips) {
     const empty = document.createElement('div');
     empty.className = 'empty-state';
 
+    const heading = document.createElement('h2');
+    heading.textContent = 'No trips yet';
+
     const text = document.createElement('p');
-    text.textContent = 'No trips yet. Start planning your first journey.';
+    text.textContent = 'Create a trip or join one to start planning together.';
 
     const link = document.createElement('a');
     link.className = 'button button-primary';
     link.href = '/create-trip.html';
-    link.textContent = 'Create a trip';
+    link.textContent = 'Create your first trip';
 
-    empty.append(text, link);
+    empty.append(heading, text, link);
     tripList.appendChild(empty);
     return;
   }
@@ -352,6 +355,9 @@ function showFieldErrors(form, details) {
 }
 
 async function loadTrips() {
+  tripList?.setAttribute('aria-busy', 'true');
+  showStatus('Loading your trips…');
+
   try {
     const trips = await requestJson('/trips');
     renderTrips(trips);
@@ -363,6 +369,8 @@ async function loadTrips() {
       showStatus('You were already a member of this trip.', 'success');
     } else if (query.get('created') === '1') {
       showStatus('Trip created successfully.', 'success');
+    } else {
+      showStatus('');
     }
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) {
@@ -373,6 +381,8 @@ async function loadTrips() {
     const message =
       error instanceof Error ? error.message : 'Unable to load trips.';
     showStatus(message, 'error');
+  } finally {
+    tripList?.setAttribute('aria-busy', 'false');
   }
 }
 
