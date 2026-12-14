@@ -5,6 +5,7 @@ import {
   redirectToLogin,
   requestJson,
 } from './api.js';
+import { createCategoryBadge, createIcon, setIconLabel } from './icons.js';
 
 const tripId = new URLSearchParams(window.location.search).get('id');
 const tripName = document.getElementById('tripName');
@@ -39,6 +40,7 @@ const itineraryStatus = document.getElementById('itineraryStatus');
 const approvedActivities = document.getElementById('approvedActivities');
 const itineraryMapNode = document.getElementById('itineraryMap');
 const itineraryDayFilter = document.getElementById('itineraryDayFilter');
+const itineraryEmptyState = document.getElementById('itineraryEmptyState');
 const userName = document.getElementById('userName');
 
 let trip = null;
@@ -52,6 +54,13 @@ let itineraryMarkerLayer = null;
 function showStatus(node, message, kind = '') {
   node.textContent = message;
   node.className = `message ${kind}`;
+}
+
+function createIconText(iconName, text, className = 'icon-text') {
+  const content = document.createElement('span');
+  content.className = className;
+  content.append(createIcon(iconName), document.createTextNode(text));
+  return content;
 }
 
 function formatTripDates(startDate, endDate) {
@@ -72,10 +81,14 @@ function setTripDetails(details) {
     tripId,
   )}/itinerary.ics`;
   tripName.textContent = trip.name;
-  tripSummary.textContent = `${trip.destination} · ${formatTripDates(
-    trip.startDate,
-    trip.endDate,
-  )} · ${trip.type === 'collaborative' ? 'Group trip' : 'Solo trip'}`;
+  tripSummary.replaceChildren(
+    createIconText('map-pin', trip.destination),
+    createIconText('calendar', formatTripDates(trip.startDate, trip.endDate)),
+    createIconText(
+      trip.type === 'collaborative' ? 'users' : 'user',
+      trip.type === 'collaborative' ? 'Group trip' : 'Solo trip',
+    ),
+  );
 
   const proposalDay = document.getElementById('proposalDay');
   proposalDay.min = trip.startDate;
@@ -283,7 +296,9 @@ function selectPlace(place, button) {
   placeResults.querySelectorAll('button').forEach((resultButton) => {
     resultButton.setAttribute('aria-pressed', String(resultButton === button));
   });
-  selectedPlaceNode.textContent = `Selected place: ${place.placeName}`;
+  selectedPlaceNode.replaceChildren(
+    createIconText('map-pin', `Selected place: ${place.placeName}`),
+  );
   selectedPlaceNode.className = 'selected-place success';
 }
 
@@ -300,7 +315,7 @@ function renderPlaceResults(places) {
     const button = document.createElement('button');
     button.className = 'place-result';
     button.type = 'button';
-    button.textContent = place.placeName;
+    setIconLabel(button, 'map-pin', place.placeName);
     button.setAttribute('aria-pressed', 'false');
     button.addEventListener('click', () => selectPlace(place, button));
     item.appendChild(button);
@@ -319,7 +334,7 @@ async function searchPlaces(event) {
 
   placeResults.replaceChildren();
   selectedPlace = null;
-  selectedPlaceNode.textContent = '';
+  selectedPlaceNode.replaceChildren();
   selectedPlaceNode.className = 'selected-place';
 
   if (query.length < 2) {
@@ -385,7 +400,13 @@ function showFieldErrors(details) {
       proposalForm.querySelectorAll('[data-error-for]'),
     ).find((node) => node.dataset.errorFor === detail.field);
 
-    if (input instanceof HTMLElement && errorNode) {
+    if (input instanceof RadioNodeList && detail.field === 'category') {
+      const categoryField = proposalForm.querySelector('.category-field');
+      if (categoryField && errorNode) {
+        categoryField.setAttribute('aria-invalid', 'true');
+        errorNode.textContent = detail.message;
+      }
+    } else if (input instanceof HTMLElement && errorNode) {
       input.setAttribute('aria-invalid', 'true');
       errorNode.textContent = detail.message;
     }
@@ -408,16 +429,33 @@ function renderProposalResult(proposal) {
   place.textContent = proposal.placeName;
 
   const schedule = document.createElement('p');
-  schedule.textContent = `${proposal.day} · ${proposal.startTime}–${proposal.endTime}`;
+  schedule.className = 'icon-text';
+  schedule.append(
+    createIcon('calendar'),
+    document.createTextNode(
+      `${proposal.day} · ${proposal.startTime}–${proposal.endTime}`,
+    ),
+  );
+
+  const category = createCategoryBadge(proposal.category);
 
   const status = document.createElement('p');
-  status.className = 'message success';
-  status.textContent =
-    proposal.status === 'approved'
-      ? 'Approved and added to the itinerary.'
-      : `Open for voting until ${formatDeadline(proposal.votingDeadline)}.`;
+  status.className = 'proposal-status-badge';
+  const statusMeta = getProposalStatusMeta(
+    proposal.status,
+    proposal.status === 'open',
+  );
+  status.dataset.status = statusMeta.key;
+  status.append(
+    createIcon(statusMeta.icon),
+    document.createTextNode(
+      proposal.status === 'approved'
+        ? 'Approved and added to the itinerary.'
+        : `Open for voting until ${formatDeadline(proposal.votingDeadline)}.`,
+    ),
+  );
 
-  proposalResult.replaceChildren(heading, place, schedule, status);
+  proposalResult.replaceChildren(heading, place, schedule, category, status);
   proposalResult.hidden = false;
 }
 
@@ -443,10 +481,12 @@ function renderApprovedActivities(proposals) {
 
   if (proposals.length === 0) {
     itineraryMapNode.hidden = true;
-    showStatus(itineraryStatus, 'No approved activities yet.');
+    itineraryEmptyState.hidden = false;
+    showStatus(itineraryStatus, '');
     return;
   }
 
+  itineraryEmptyState.hidden = true;
   itineraryMapNode.hidden = false;
   renderItinerarySelection();
 
@@ -480,7 +520,7 @@ function renderItinerarySelection() {
     dayItem.className = 'itinerary-day';
 
     const dayHeading = document.createElement('h3');
-    dayHeading.textContent = formatItineraryDay(day);
+    setIconLabel(dayHeading, 'calendar', formatItineraryDay(day));
 
     const dayList = document.createElement('ol');
     dayList.className = 'itinerary-day-list';
@@ -493,11 +533,16 @@ function renderItinerarySelection() {
         heading.textContent = proposal.placeName;
 
         const schedule = document.createElement('p');
-        schedule.textContent = `${proposal.startTime}–${proposal.endTime}`;
+        schedule.className = 'icon-text';
+        schedule.append(
+          createIcon('clock'),
+          document.createTextNode(`${proposal.startTime}–${proposal.endTime}`),
+        );
 
-        const category = document.createElement('p');
-        category.className = 'activity-category';
-        category.textContent = proposal.category;
+        const category = createCategoryBadge(
+          proposal.category,
+          'activity-category',
+        );
 
         item.append(heading, schedule, category);
         dayList.appendChild(item);
@@ -567,7 +612,7 @@ function createRemoveProposalButton(proposal) {
   const button = document.createElement('button');
   button.className = 'button button-secondary';
   button.type = 'button';
-  button.textContent = 'Remove proposal';
+  setIconLabel(button, 'trash', 'Remove proposal');
   button.addEventListener('click', () =>
     removeProposal(proposal.id, proposal.placeName),
   );
@@ -578,7 +623,17 @@ function renderProposals(proposals) {
   proposalFeed.replaceChildren();
 
   if (proposals.length === 0) {
-    showStatus(proposalsStatus, 'No proposals yet.');
+    showStatus(proposalsStatus, '');
+    const empty = document.createElement('li');
+    empty.className = 'empty-state inline-empty-state';
+    const icon = createIcon('sparkles', 'empty-state-icon');
+    const heading = document.createElement('h3');
+    heading.textContent = 'No proposals yet';
+    const description = document.createElement('p');
+    description.textContent =
+      'Be the first to suggest an activity for this trip.';
+    empty.append(icon, heading, description);
+    proposalFeed.appendChild(empty);
     return;
   }
 
@@ -589,28 +644,55 @@ function renderProposals(proposals) {
     heading.textContent = proposal.placeName;
 
     const schedule = document.createElement('p');
-    schedule.textContent = `${proposal.day} · ${proposal.startTime}–${proposal.endTime}`;
+    schedule.className = 'icon-text';
+    schedule.append(
+      createIcon('calendar'),
+      document.createTextNode(
+        `${proposal.day} · ${proposal.startTime}–${proposal.endTime}`,
+      ),
+    );
 
-    const category = document.createElement('p');
-    category.className = 'proposal-category';
-    category.textContent = proposal.category;
+    const category = createCategoryBadge(
+      proposal.category,
+      'proposal-category',
+    );
 
-    const counts = document.createElement('p');
+    const counts = document.createElement('div');
     counts.className = 'proposal-vote-counts';
-    counts.textContent = `For: ${proposal.forVotes} · Against: ${proposal.againstVotes}`;
+    const forCount = document.createElement('span');
+    forCount.className = 'icon-text';
+    forCount.append(
+      createIcon('thumbs-up'),
+      document.createTextNode(`For: ${proposal.forVotes}`),
+    );
+    const againstCount = document.createElement('span');
+    againstCount.className = 'icon-text';
+    againstCount.append(
+      createIcon('thumbs-down'),
+      document.createTextNode(`Against: ${proposal.againstVotes}`),
+    );
+    counts.append(forCount, againstCount);
 
     const remainingTime = getRemainingVotingTime(proposal.votingDeadline);
     const votingIsOpen = proposal.status === 'open' && remainingTime !== null;
     const status = document.createElement('p');
-    status.className = 'proposal-status';
-    status.textContent = getProposalStatusLabel(proposal.status, votingIsOpen);
+    status.className = 'proposal-status-badge';
+    const statusMeta = getProposalStatusMeta(proposal.status, votingIsOpen);
+    status.dataset.status = statusMeta.key;
+    status.append(
+      createIcon(statusMeta.icon),
+      document.createTextNode(statusMeta.label),
+    );
     item.append(heading, schedule, category, counts, status);
 
     if (votingIsOpen) {
       const remaining = document.createElement('p');
       remaining.className = 'proposal-remaining';
       remaining.dataset.proposalRemaining = proposal.id;
-      remaining.textContent = `Time remaining: ${remainingTime}`;
+      const remainingLabel = document.createElement('span');
+      remainingLabel.dataset.countdownLabel = '';
+      remainingLabel.textContent = `Time remaining: ${remainingTime}`;
+      remaining.append(createIcon('clock'), remainingLabel);
       item.appendChild(remaining);
 
       const actions = document.createElement('div');
@@ -620,7 +702,11 @@ function renderProposals(proposals) {
         const button = document.createElement('button');
         button.className = 'button button-secondary';
         button.type = 'button';
-        button.textContent = `Vote ${value}`;
+        setIconLabel(
+          button,
+          value === 'for' ? 'thumbs-up' : 'thumbs-down',
+          `Vote ${value}`,
+        );
         button.setAttribute(
           'aria-pressed',
           String(proposal.userVote === value),
@@ -633,7 +719,7 @@ function renderProposals(proposals) {
         const withdrawButton = document.createElement('button');
         withdrawButton.className = 'button button-secondary';
         withdrawButton.type = 'button';
-        withdrawButton.textContent = 'Withdraw vote';
+        setIconLabel(withdrawButton, 'undo', 'Withdraw vote');
         withdrawButton.addEventListener('click', () =>
           castVote(proposal.id, proposal.userVote),
         );
@@ -644,7 +730,10 @@ function renderProposals(proposals) {
     } else {
       const closed = document.createElement('p');
       closed.className = 'proposal-closed';
-      closed.textContent = 'Voting is closed.';
+      closed.append(
+        createIcon('lock'),
+        document.createTextNode('Voting is closed.'),
+      );
       item.appendChild(closed);
     }
 
@@ -656,7 +745,7 @@ function renderProposals(proposals) {
         const closeButton = document.createElement('button');
         closeButton.className = 'button button-secondary';
         closeButton.type = 'button';
-        closeButton.textContent = 'Close voting';
+        setIconLabel(closeButton, 'lock', 'Close voting');
         closeButton.addEventListener('click', () =>
           performOrganizerAction(proposal.id, 'close'),
         );
@@ -666,7 +755,11 @@ function renderProposals(proposals) {
           const button = document.createElement('button');
           button.className = 'button button-secondary';
           button.type = 'button';
-          button.textContent = `${decision[0].toUpperCase()}${decision.slice(1)} tie`;
+          setIconLabel(
+            button,
+            decision === 'approve' ? 'check-circle' : 'x-circle',
+            `${decision[0].toUpperCase()}${decision.slice(1)} tie`,
+          );
           button.addEventListener('click', () =>
             performOrganizerAction(proposal.id, 'resolve', decision),
           );
@@ -732,6 +825,24 @@ function getProposalStatusLabel(status, votingIsOpen) {
   return 'Rejected';
 }
 
+function getProposalStatusMeta(status, votingIsOpen) {
+  const statuses = {
+    open: {
+      key: votingIsOpen ? 'open' : 'expired',
+      icon: votingIsOpen ? 'clock' : 'alert-triangle',
+    },
+    tied: { key: 'tied', icon: 'scale' },
+    approved: { key: 'approved', icon: 'check-circle' },
+    rejected_conflict: { key: 'conflict', icon: 'alert-triangle' },
+    rejected: { key: 'rejected', icon: 'x-circle' },
+  };
+  const metadata = statuses[status] ?? statuses.rejected;
+  return {
+    ...metadata,
+    label: getProposalStatusLabel(status, votingIsOpen),
+  };
+}
+
 async function loadProposals() {
   try {
     proposalData = await requestJson(
@@ -771,7 +882,10 @@ async function updateProposalCountdowns() {
       if (remaining === null) {
         deadlineReached = true;
       } else {
-        remainingNode.textContent = `Time remaining: ${remaining}`;
+        const label = remainingNode.querySelector('[data-countdown-label]');
+        if (label) {
+          label.textContent = `Time remaining: ${remaining}`;
+        }
       }
     });
 
@@ -994,7 +1108,7 @@ async function createProposal(event) {
     proposalForm.reset();
     document.getElementById('votingDurationHours').value = '24';
     selectedPlace = null;
-    selectedPlaceNode.textContent = '';
+    selectedPlaceNode.replaceChildren();
     selectedPlaceNode.className = 'selected-place';
     placeResults.replaceChildren();
   } catch (error) {
@@ -1040,7 +1154,7 @@ async function initialize() {
 
   try {
     const user = await getCurrentUser();
-    userName.textContent = user.name;
+    setIconLabel(userName, 'user', user.name);
     const trips = await requestJson('/trips');
     const currentTrip = trips.find((item) => item.id === tripId);
 

@@ -1,4 +1,5 @@
 import { ApiError, getReturnTo, requestJson } from './api.js';
+import { setIconLabel } from './icons.js';
 
 const form = document.getElementById('authForm');
 const formMessage = document.getElementById('formMessage');
@@ -9,7 +10,8 @@ if (form) {
   const passwordInput = document.getElementById('passwordInput');
   const submitButton = document.getElementById('authSubmit');
   const tabs = document.querySelectorAll('[data-auth-tab]');
-  let mode = document.body.dataset.authMode === 'register' ? 'register' : 'login';
+  let mode =
+    document.body.dataset.authMode === 'register' ? 'register' : 'login';
 
   function showMessage(text, kind = '') {
     formMessage.textContent = text;
@@ -31,14 +33,17 @@ if (form) {
     }
 
     details.forEach((detail) => {
-      if (typeof detail.field !== 'string' || typeof detail.message !== 'string') {
+      if (
+        typeof detail.field !== 'string' ||
+        typeof detail.message !== 'string'
+      ) {
         return;
       }
 
       const input = form.elements.namedItem(detail.field);
-      const errorNode = Array.from(form.querySelectorAll('[data-error-for]')).find(
-        (node) => node.dataset.errorFor === detail.field,
-      );
+      const errorNode = Array.from(
+        form.querySelectorAll('[data-error-for]'),
+      ).find((node) => node.dataset.errorFor === detail.field);
 
       if (input instanceof HTMLInputElement && errorNode) {
         input.setAttribute('aria-invalid', 'true');
@@ -52,8 +57,14 @@ if (form) {
     const isRegister = mode === 'register';
     nameField.hidden = !isRegister;
     nameInput.required = isRegister;
-    passwordInput.autocomplete = isRegister ? 'new-password' : 'current-password';
-    submitButton.textContent = isRegister ? 'Create account' : 'Log in';
+    passwordInput.autocomplete = isRegister
+      ? 'new-password'
+      : 'current-password';
+    setIconLabel(
+      submitButton,
+      isRegister ? 'user-plus' : 'log-in',
+      isRegister ? 'Create account' : 'Log in',
+    );
 
     tabs.forEach((tab) => {
       const selected = tab.dataset.authTab === mode;
@@ -71,7 +82,8 @@ if (form) {
     });
   });
 
-  const registered = new URLSearchParams(window.location.search).get('registered') === '1';
+  const registered =
+    new URLSearchParams(window.location.search).get('registered') === '1';
   if (registered) {
     mode = 'login';
   }
@@ -110,7 +122,9 @@ if (form) {
         });
 
         const returnTo = getReturnTo();
-        window.location.assign(`/login.html?registered=1&returnTo=${encodeURIComponent(returnTo)}`);
+        window.location.assign(
+          `/login.html?registered=1&returnTo=${encodeURIComponent(returnTo)}`,
+        );
         return;
       }
 
@@ -125,7 +139,8 @@ if (form) {
         showFieldErrors(error.details);
       }
 
-      const message = error instanceof Error ? error.message : 'Unable to continue.';
+      const message =
+        error instanceof Error ? error.message : 'Unable to continue.';
       showMessage(message, 'error');
     } finally {
       submitButton.disabled = false;

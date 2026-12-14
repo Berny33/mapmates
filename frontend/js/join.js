@@ -1,4 +1,5 @@
 import { ApiError, redirectToLogin, requestJson } from './api.js';
+import { setIconLabel } from './icons.js';
 
 const joinForm = document.getElementById('joinTripForm');
 const invitationLinkInput = document.getElementById('invitationLinkInput');
@@ -59,13 +60,21 @@ function formatTripDates(startDate, endDate) {
 
 function displayTripPreview(trip) {
   document.getElementById('previewTripName').textContent = trip.name;
-  document.getElementById('previewDestination').textContent = trip.destination;
-  document.getElementById('previewDates').textContent = formatTripDates(
-    trip.startDate,
-    trip.endDate,
+  setIconLabel(
+    document.getElementById('previewDestination'),
+    'map-pin',
+    trip.destination,
   );
-  document.getElementById('previewType').textContent =
-    trip.type === 'collaborative' ? 'Group trip' : 'Solo trip';
+  setIconLabel(
+    document.getElementById('previewDates'),
+    'calendar',
+    formatTripDates(trip.startDate, trip.endDate),
+  );
+  setIconLabel(
+    document.getElementById('previewType'),
+    trip.type === 'collaborative' ? 'users' : 'user',
+    trip.type === 'collaborative' ? 'Group trip' : 'Solo trip',
+  );
 
   showDialogStatus('Review the trip details before joining.');
   joinDialog.showModal();

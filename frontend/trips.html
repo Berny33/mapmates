@@ -4,6 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>MapMates — My trips</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="/assets/brand/mapmates-logo.svg"
+    />
     <link rel="stylesheet" href="./css/styles.css" />
   </head>
   <body>
@@ -23,8 +28,15 @@
         <span>MapMates</span>
       </a>
       <div class="app-actions">
-        <span class="user-name" id="userName" aria-live="polite"></span>
+        <span class="user-name icon-link" id="userName" aria-live="polite">
+          <svg class="icon" aria-hidden="true" focusable="false">
+            <use href="/assets/icons/sprite.svg#user"></use>
+          </svg>
+        </span>
         <button class="button button-secondary" id="logoutButton" type="button">
+          <svg class="icon" aria-hidden="true" focusable="false">
+            <use href="/assets/icons/sprite.svg#log-out"></use>
+          </svg>
           Log out
         </button>
       </div>
@@ -34,9 +46,16 @@
       <div class="content-heading">
         <h1>My trips</h1>
         <div class="content-actions">
-          <a class="button button-secondary" href="/join.html">Join trip</a>
+          <a class="button button-secondary" href="/join.html">
+            <svg class="icon" aria-hidden="true" focusable="false">
+              <use href="/assets/icons/sprite.svg#user-plus"></use>
+            </svg>
+            Join trip
+          </a>
           <a class="button button-primary" href="/create-trip.html">
-            <span aria-hidden="true">+</span>
+            <svg class="icon" aria-hidden="true" focusable="false">
+              <use href="/assets/icons/sprite.svg#plus"></use>
+            </svg>
             New trip
           </a>
         </div>

@@ -4,6 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>MapMates — Trip workspace</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="/assets/brand/mapmates-logo.svg"
+    />
     <link rel="stylesheet" href="./css/styles.css" />
     <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
   </head>
@@ -24,16 +29,33 @@
         <span>MapMates</span>
       </a>
       <div class="app-actions">
-        <span class="user-name" id="userName" aria-live="polite"></span>
-        <a class="button button-secondary" href="/trips.html">My trips</a>
+        <span class="user-name icon-link" id="userName" aria-live="polite">
+          <svg class="icon" aria-hidden="true" focusable="false">
+            <use href="/assets/icons/sprite.svg#user"></use>
+          </svg>
+        </span>
+        <a class="button button-secondary icon-link" href="/trips.html">
+          <svg class="icon" aria-hidden="true" focusable="false">
+            <use href="/assets/icons/sprite.svg#map-pin"></use>
+          </svg>
+          <span>My trips</span>
+        </a>
         <button class="button button-secondary" id="logoutButton" type="button">
+          <svg class="icon" aria-hidden="true" focusable="false">
+            <use href="/assets/icons/sprite.svg#log-out"></use>
+          </svg>
           Log out
         </button>
       </div>
     </header>
 
     <main class="content-shell trip-workspace">
-      <a class="back-link" href="/trips.html">← My trips</a>
+      <a class="back-link icon-link" href="/trips.html">
+        <svg class="icon" aria-hidden="true" focusable="false">
+          <use href="/assets/icons/sprite.svg#arrow-left"></use>
+        </svg>
+        <span>My trips</span>
+      </a>
       <section class="trip-workspace-heading" aria-labelledby="tripName">
         <p class="eyebrow">Trip workspace</p>
         <h1 id="tripName">Loading trip…</h1>
@@ -63,7 +85,12 @@
             <span class="field-error" data-trip-error-for="name"></span>
           </div>
           <div class="field">
-            <label for="editTripDestination">Destination</label>
+            <label for="editTripDestination" class="icon-link">
+              <svg class="icon" aria-hidden="true" focusable="false">
+                <use href="/assets/icons/sprite.svg#map-pin"></use>
+              </svg>
+              <span>Destination</span>
+            </label>
             <input
               class="input"
               id="editTripDestination"
@@ -76,7 +103,12 @@
           </div>
           <div class="date-row">
             <div class="field">
-              <label for="editTripStartDate">Start date</label>
+              <label for="editTripStartDate" class="icon-link">
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="/assets/icons/sprite.svg#calendar"></use>
+                </svg>
+                <span>Start date</span>
+              </label>
               <input
                 class="input"
                 id="editTripStartDate"
@@ -87,7 +119,12 @@
               <span class="field-error" data-trip-error-for="startDate"></span>
             </div>
             <div class="field">
-              <label for="editTripEndDate">End date</label>
+              <label for="editTripEndDate" class="icon-link">
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="/assets/icons/sprite.svg#calendar"></use>
+                </svg>
+                <span>End date</span>
+              </label>
               <input
                 class="input"
                 id="editTripEndDate"
@@ -103,6 +140,9 @@
             id="saveTripButton"
             type="submit"
           >
+            <svg class="icon" aria-hidden="true" focusable="false">
+              <use href="/assets/icons/sprite.svg#edit"></use>
+            </svg>
             Save changes
           </button>
           <p class="message" id="tripEditStatus" aria-live="polite"></p>
@@ -113,6 +153,9 @@
             id="deleteTripButton"
             type="button"
           >
+            <svg class="icon" aria-hidden="true" focusable="false">
+              <use href="/assets/icons/sprite.svg#trash"></use>
+            </svg>
             Delete trip
           </button>
           <p class="message" id="deleteTripStatus" aria-live="polite"></p>
@@ -135,6 +178,9 @@
           id="leaveTripButton"
           type="button"
         >
+          <svg class="icon" aria-hidden="true" focusable="false">
+            <use href="/assets/icons/sprite.svg#log-out"></use>
+          </svg>
           Leave trip
         </button>
         <p class="message" id="leaveTripStatus" aria-live="polite"></p>
@@ -169,11 +215,34 @@
       >
         <h2 id="itineraryHeading">Approved activities</h2>
         <a class="button button-secondary" id="exportItineraryLink" download
-          >Export itinerary (.ics)</a
+          ><svg class="icon" aria-hidden="true" focusable="false">
+            <use href="/assets/icons/sprite.svg#download"></use>
+          </svg>
+          Export itinerary (.ics)</a
         >
         <p class="message" id="itineraryStatus" aria-live="polite"></p>
+        <div
+          class="empty-state itinerary-empty-state"
+          id="itineraryEmptyState"
+          hidden
+        >
+          <svg
+            class="icon empty-state-icon"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <use href="/assets/icons/sprite.svg#map-pin"></use>
+          </svg>
+          <h3>No approved activities yet</h3>
+          <p>Approved proposals will appear here with their map locations.</p>
+        </div>
         <div class="itinerary-map-controls">
-          <label for="itineraryDayFilter">Filter by day</label>
+          <label for="itineraryDayFilter" class="icon-link">
+            <svg class="icon" aria-hidden="true" focusable="false">
+              <use href="/assets/icons/sprite.svg#calendar"></use>
+            </svg>
+            <span>Filter by day</span>
+          </label>
           <select class="input" id="itineraryDayFilter">
             <option value="">All days</option>
           </select>
@@ -216,6 +285,9 @@
               id="searchPlacesButton"
               type="submit"
             >
+              <svg class="icon" aria-hidden="true" focusable="false">
+                <use href="/assets/icons/sprite.svg#search"></use>
+              </svg>
               Search
             </button>
           </form>
@@ -233,29 +305,83 @@
         </section>
 
         <form id="proposalForm" class="proposal-form" novalidate>
-          <div class="field">
-            <label for="proposalCategory">Category</label>
-            <select
-              class="input"
-              id="proposalCategory"
-              name="category"
-              required
-            >
-              <option value="">Choose a category</option>
-              <option value="food">Food</option>
-              <option value="sightseeing">Sightseeing</option>
-              <option value="culture">Culture</option>
-              <option value="nature">Nature</option>
-              <option value="nightlife">Nightlife</option>
-              <option value="shopping">Shopping</option>
-              <option value="transport">Transport</option>
-              <option value="other">Other</option>
-            </select>
-            <span class="field-error" data-error-for="category"></span>
-          </div>
+          <fieldset
+            class="field category-field"
+            aria-describedby="categoryError"
+          >
+            <legend class="field-label">Category</legend>
+            <div class="category-options">
+              <label class="category-option">
+                <input type="radio" name="category" value="food" required />
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="/assets/icons/sprite.svg#utensils"></use>
+                </svg>
+                <span>Food</span>
+              </label>
+              <label class="category-option">
+                <input type="radio" name="category" value="sightseeing" />
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="/assets/icons/sprite.svg#landmark"></use>
+                </svg>
+                <span>Sightseeing</span>
+              </label>
+              <label class="category-option">
+                <input type="radio" name="category" value="culture" />
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="/assets/icons/sprite.svg#museum"></use>
+                </svg>
+                <span>Culture</span>
+              </label>
+              <label class="category-option">
+                <input type="radio" name="category" value="nature" />
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="/assets/icons/sprite.svg#leaf"></use>
+                </svg>
+                <span>Nature</span>
+              </label>
+              <label class="category-option">
+                <input type="radio" name="category" value="nightlife" />
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="/assets/icons/sprite.svg#moon"></use>
+                </svg>
+                <span>Nightlife</span>
+              </label>
+              <label class="category-option">
+                <input type="radio" name="category" value="shopping" />
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="/assets/icons/sprite.svg#shopping-bag"></use>
+                </svg>
+                <span>Shopping</span>
+              </label>
+              <label class="category-option">
+                <input type="radio" name="category" value="transport" />
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="/assets/icons/sprite.svg#bus"></use>
+                </svg>
+                <span>Transport</span>
+              </label>
+              <label class="category-option">
+                <input type="radio" name="category" value="other" />
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="/assets/icons/sprite.svg#compass"></use>
+                </svg>
+                <span>Other</span>
+              </label>
+            </div>
+            <span
+              class="field-error"
+              id="categoryError"
+              data-error-for="category"
+            ></span>
+          </fieldset>
 
           <div class="field">
-            <label for="proposalDay">Day</label>
+            <label for="proposalDay" class="icon-link">
+              <svg class="icon" aria-hidden="true" focusable="false">
+                <use href="/assets/icons/sprite.svg#calendar"></use>
+              </svg>
+              <span>Day</span>
+            </label>
             <input
               class="input"
               id="proposalDay"
@@ -268,7 +394,12 @@
 
           <div class="date-row">
             <div class="field">
-              <label for="startTime">Start time</label>
+              <label for="startTime" class="icon-link">
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="/assets/icons/sprite.svg#clock"></use>
+                </svg>
+                <span>Start time</span>
+              </label>
               <input
                 class="input"
                 id="startTime"
@@ -279,7 +410,12 @@
               <span class="field-error" data-error-for="startTime"></span>
             </div>
             <div class="field">
-              <label for="endTime">End time</label>
+              <label for="endTime" class="icon-link">
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="/assets/icons/sprite.svg#clock"></use>
+                </svg>
+                <span>End time</span>
+              </label>
               <input
                 class="input"
                 id="endTime"
@@ -308,7 +444,12 @@
           </div>
 
           <div class="field voting-duration-field">
-            <label for="votingDurationHours">Voting duration</label>
+            <label for="votingDurationHours" class="icon-link">
+              <svg class="icon" aria-hidden="true" focusable="false">
+                <use href="/assets/icons/sprite.svg#clock"></use>
+              </svg>
+              <span>Voting duration</span>
+            </label>
             <div class="duration-input">
               <input
                 class="input"
@@ -335,6 +476,9 @@
             id="createProposalButton"
             type="submit"
           >
+            <svg class="icon" aria-hidden="true" focusable="false">
+              <use href="/assets/icons/sprite.svg#plus"></use>
+            </svg>
             Create proposal
           </button>
           <p class="message" id="proposalStatus" aria-live="polite"></p>
