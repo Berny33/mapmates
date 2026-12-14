@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -12,13 +12,20 @@
 
     <header class="site-header">
       <a class="brand" href="/" aria-label="MapMates home">
-        <span class="brand-mark" aria-hidden="true"></span>
+        <img
+          class="brand-logo"
+          src="/assets/brand/mapmates-logo.svg"
+          alt=""
+          aria-hidden="true"
+          width="256"
+          height="256"
+        />
         <span>MapMates</span>
       </a>
       <nav class="header-nav" aria-label="Main navigation">
         <a class="nav-link" href="/login.html">Log in</a>
-        <a class="avatar-link" href="/login.html" aria-label="Sign in">
-          <span class="icon icon-person" aria-hidden="true"></span>
+        <a class="button button-secondary header-signup" href="/register.html">
+          Create account
         </a>
       </nav>
     </header>
@@ -36,11 +43,11 @@
         <p class="eyebrow">Make every journey yours</p>
         <h1 id="home-title">Plan trips together.<br />Or alone.</h1>
         <p class="hero-copy">
-          Collaborative itineraries, shared pins, and effortless journeys in real time.
+          Collaborative itineraries, shared pins, and effortless journeys in
+          real time.
         </p>
         <a class="button button-primary hero-cta" href="/register.html">
           Start a trip
-          <span class="icon icon-arrow" aria-hidden="true"></span>
         </a>
         <p id="homeMessage" class="message" aria-live="polite"></p>
       </section>

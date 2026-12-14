@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -12,7 +12,14 @@
 
     <header class="app-header">
       <a class="brand" href="/" aria-label="MapMates home">
-        <span class="brand-mark" aria-hidden="true"></span>
+        <img
+          class="brand-logo"
+          src="/assets/brand/mapmates-logo.svg"
+          alt=""
+          aria-hidden="true"
+          width="256"
+          height="256"
+        />
         <span>MapMates</span>
       </a>
       <div class="app-actions">
@@ -21,7 +28,7 @@
       </div>
     </header>
 
-    <main class="content-shell">
+    <main class="content-shell create-trip-page">
       <section class="form-card">
         <h1>New trip</h1>
         <p>Set the dates and choose how you want to explore.</p>
@@ -29,25 +36,55 @@
         <form class="trip-form" id="tripForm" novalidate>
           <div class="field">
             <label for="tripName">Trip name</label>
-            <input class="input" id="tripName" name="name" type="text" placeholder="e.g. Kyoto Autumn Discovery" minlength="1" maxlength="100" required />
+            <input
+              class="input"
+              id="tripName"
+              name="name"
+              type="text"
+              placeholder="e.g. Kyoto Autumn Discovery"
+              minlength="1"
+              maxlength="100"
+              required
+            />
             <span class="field-error" data-error-for="name"></span>
           </div>
 
           <div class="field">
             <label for="destination">Destination</label>
-            <input class="input" id="destination" name="destination" type="text" placeholder="e.g. Kyoto, Japan" minlength="1" maxlength="100" required />
+            <input
+              class="input"
+              id="destination"
+              name="destination"
+              type="text"
+              placeholder="e.g. Kyoto, Japan"
+              minlength="1"
+              maxlength="100"
+              required
+            />
             <span class="field-error" data-error-for="destination"></span>
           </div>
 
           <div class="date-row">
             <div class="field">
               <label for="startDate">Start date</label>
-              <input class="input" id="startDate" name="startDate" type="date" required />
+              <input
+                class="input"
+                id="startDate"
+                name="startDate"
+                type="date"
+                required
+              />
               <span class="field-error" data-error-for="startDate"></span>
             </div>
             <div class="field">
               <label for="endDate">End date</label>
-              <input class="input" id="endDate" name="endDate" type="date" required />
+              <input
+                class="input"
+                id="endDate"
+                name="endDate"
+                type="date"
+                required
+              />
               <span class="field-error" data-error-for="endDate"></span>
             </div>
           </div>
@@ -67,7 +104,13 @@
           </fieldset>
 
           <p class="form-note">The trip type can't be changed later.</p>
-          <button class="button button-primary auth-submit" id="createTripButton" type="submit">Create trip</button>
+          <button
+            class="button button-primary auth-submit"
+            id="createTripButton"
+            type="submit"
+          >
+            Create trip
+          </button>
           <p class="message form-status" id="tripStatus" aria-live="polite"></p>
         </form>
       </section>
