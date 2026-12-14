@@ -32,6 +32,9 @@ function buildTestApp() {
   testApp.get('/boom', () => {
     throw new Error('secret internal detail');
   });
+  testApp.get('/async-boom', async () => {
+    throw new Error('secret async internal detail');
+  });
   testApp.get(
     '/limited',
     createRateLimiter({ windowMs: 60_000, limit: 2 }),
@@ -141,6 +144,28 @@ describe('errorHandler', () => {
     expect(res.status).toBe(500);
     expect(res.body.error.code).toBe('INTERNAL_ERROR');
     expect(JSON.stringify(res.body)).not.toContain('secret internal detail');
+  });
+
+  it('forwards rejected async route handlers without exposing internal details', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    try {
+      const res = await request(buildTestApp()).get('/async-boom');
+
+      expect(res.status).toBe(500);
+      expect(res.body).toEqual({
+        error: {
+          code: 'INTERNAL_ERROR',
+          message: 'Internal server error',
+        },
+      });
+      expect(JSON.stringify(res.body)).not.toContain(
+        'secret async internal detail',
+      );
+      expect(spy).toHaveBeenCalledOnce();
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it('answers 400 to malformed JSON', async () => {

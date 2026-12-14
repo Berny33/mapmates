@@ -146,13 +146,21 @@ Example, voting on a proposal (`PUT /api/trips/:tripId/proposals/:proposalId/vot
 
 ## 8. Error handling
 
-Services and middlewares throw an `AppError` with a status code and a code. The `errorHandler` answers with:
+Services and middlewares throw an `AppError` with a status code and a code. In
+Express 5, a rejected promise returned by an async route or middleware handler
+is automatically forwarded to the registered error middleware. The application
+registers `errorHandler` after its routes, so controllers do not need a
+`try/catch` solely to pass these errors along.
+
+The `errorHandler` preserves `AppError` status codes, codes, messages and
+details. Unexpected errors are logged on the server and answered with a generic
+500 response:
 
 ```json
 { "error": { "code": "VOTING_CLOSED", "message": "Voting is closed for this proposal" } }
 ```
 
-Unexpected errors answer 500 with a generic message. Stack traces and SQL errors are logged on the server and never sent to the client.
+Stack traces and SQL errors are never sent to the client.
 
 ## 9. Frontend
 
