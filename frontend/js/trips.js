@@ -5,6 +5,7 @@ import {
   redirectToLogin,
   requestJson,
 } from './api.js';
+import { createIcon, setIconLabel } from './icons.js';
 
 const tripList = document.getElementById('tripList');
 const tripStatus = document.getElementById('tripStatus');
@@ -51,15 +52,25 @@ function createTripCard(trip) {
 
   const type = document.createElement('span');
   type.className = `trip-type${trip.type === 'collaborative' ? ' group' : ''}`;
-  type.textContent = trip.type === 'collaborative' ? 'Group' : 'Solo';
+  setIconLabel(
+    type,
+    trip.type === 'collaborative' ? 'users' : 'user',
+    trip.type === 'collaborative' ? 'Group' : 'Solo',
+  );
 
   const dates = document.createElement('p');
-  dates.className = 'trip-dates';
-  dates.textContent = formatTripDates(trip.startDate, trip.endDate);
+  dates.className = 'trip-dates icon-text';
+  dates.append(
+    createIcon('calendar'),
+    document.createTextNode(formatTripDates(trip.startDate, trip.endDate)),
+  );
 
   const destination = document.createElement('p');
-  destination.className = 'trip-destination';
-  destination.textContent = trip.destination;
+  destination.className = 'trip-destination icon-text';
+  destination.append(
+    createIcon('map-pin'),
+    document.createTextNode(trip.destination),
+  );
 
   header.append(name, type);
   top.append(header, dates, destination);
@@ -68,14 +79,18 @@ function createTripCard(trip) {
   footer.className = 'trip-card-footer';
 
   const role = document.createElement('span');
-  role.className = 'trip-role';
-  role.textContent = trip.role === 'organizer' ? 'Organizer' : 'Member';
+  role.className = `trip-role${trip.role === 'organizer' ? ' organizer' : ''}`;
+  setIconLabel(
+    role,
+    trip.role === 'organizer' ? 'edit' : 'user',
+    trip.role === 'organizer' ? 'Organizer' : 'Member',
+  );
   footer.appendChild(role);
 
   const openTrip = document.createElement('a');
   openTrip.className = 'button button-secondary trip-open';
   openTrip.href = `/trip.html?id=${encodeURIComponent(trip.id)}`;
-  openTrip.textContent = 'Open trip';
+  setIconLabel(openTrip, 'arrow-right', 'Open trip');
   footer.appendChild(openTrip);
 
   card.append(top, footer);
@@ -103,7 +118,7 @@ function createInvitationControls(tripId) {
   const toggleButton = document.createElement('button');
   toggleButton.className = 'button button-secondary invitation-toggle';
   toggleButton.type = 'button';
-  toggleButton.textContent = 'Manage invitation';
+  setIconLabel(toggleButton, 'link', 'Manage invitation');
   toggleButton.setAttribute('aria-expanded', 'false');
 
   const panel = document.createElement('div');
@@ -131,7 +146,7 @@ function createInvitationControls(tripId) {
   const copyButton = document.createElement('button');
   copyButton.className = 'button button-secondary invitation-copy';
   copyButton.type = 'button';
-  copyButton.textContent = 'Copy';
+  setIconLabel(copyButton, 'copy', 'Copy');
 
   const actions = document.createElement('div');
   actions.className = 'invitation-actions';
@@ -139,12 +154,12 @@ function createInvitationControls(tripId) {
   const generateButton = document.createElement('button');
   generateButton.className = 'button button-primary invitation-generate';
   generateButton.type = 'button';
-  generateButton.textContent = 'Generate link';
+  setIconLabel(generateButton, 'link', 'Generate link');
 
   const revokeButton = document.createElement('button');
   revokeButton.className = 'button button-secondary invitation-revoke';
   revokeButton.type = 'button';
-  revokeButton.textContent = 'Revoke';
+  setIconLabel(revokeButton, 'ban', 'Revoke');
   revokeButton.hidden = true;
 
   linkRow.append(linkInput, copyButton);
@@ -163,7 +178,11 @@ function createInvitationControls(tripId) {
 
   function updateActiveState(isActive, expiresAt) {
     active = isActive;
-    generateButton.textContent = active ? 'Regenerate link' : 'Generate link';
+    setIconLabel(
+      generateButton,
+      active ? 'refresh' : 'link',
+      active ? 'Regenerate link' : 'Generate link',
+    );
     revokeButton.hidden = !active;
     linkLabel.hidden = !linkInput.value;
     linkRow.hidden = !linkInput.value;
@@ -227,7 +246,7 @@ function createInvitationControls(tripId) {
       linkLabel.hidden = false;
       linkRow.hidden = false;
       revokeButton.hidden = false;
-      generateButton.textContent = 'Regenerate link';
+      setIconLabel(generateButton, 'refresh', 'Regenerate link');
       showPanelStatus(
         `Link ready. It expires ${formatInvitationExpiry(invitation.expiresAt)}. Regenerating it invalidates this link.`,
         'success',
@@ -299,6 +318,7 @@ function renderTrips(trips) {
     const empty = document.createElement('div');
     empty.className = 'empty-state';
 
+    const emptyIcon = createIcon('map-pin', 'empty-state-icon');
     const heading = document.createElement('h2');
     heading.textContent = 'No trips yet';
 
@@ -308,9 +328,9 @@ function renderTrips(trips) {
     const link = document.createElement('a');
     link.className = 'button button-primary';
     link.href = '/create-trip.html';
-    link.textContent = 'Create your first trip';
+    setIconLabel(link, 'plus', 'Create your first trip');
 
-    empty.append(heading, text, link);
+    empty.append(emptyIcon, heading, text, link);
     tripList.appendChild(empty);
     return;
   }
@@ -429,7 +449,7 @@ async function initialize() {
   try {
     const user = await getCurrentUser();
     if (userName) {
-      userName.textContent = user.name;
+      setIconLabel(userName, 'user', user.name);
     }
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) {

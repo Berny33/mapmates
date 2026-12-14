@@ -4,6 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>MapMates — Log in</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="/assets/brand/mapmates-logo.svg"
+    />
     <link rel="stylesheet" href="./css/styles.css" />
   </head>
   <body data-auth-mode="login">
@@ -37,6 +42,9 @@
               role="tab"
               data-auth-tab="login"
             >
+              <svg class="icon" aria-hidden="true" focusable="false">
+                <use href="/assets/icons/sprite.svg#log-in"></use>
+              </svg>
               Log in
             </button>
             <button
@@ -46,6 +54,9 @@
               role="tab"
               data-auth-tab="register"
             >
+              <svg class="icon" aria-hidden="true" focusable="false">
+                <use href="/assets/icons/sprite.svg#user-plus"></use>
+              </svg>
               Sign up
             </button>
           </div>
@@ -107,7 +118,12 @@
           </form>
         </section>
 
-        <a class="auth-back" href="/">Back to MapMates</a>
+        <a class="auth-back icon-link" href="/">
+          <svg class="icon" aria-hidden="true" focusable="false">
+            <use href="/assets/icons/sprite.svg#arrow-left"></use>
+          </svg>
+          <span>Back to MapMates</span>
+        </a>
       </div>
     </main>
 

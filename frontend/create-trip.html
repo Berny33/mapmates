@@ -4,6 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>MapMates — Create trip</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="/assets/brand/mapmates-logo.svg"
+    />
     <link rel="stylesheet" href="./css/styles.css" />
   </head>
   <body>
@@ -23,8 +28,17 @@
         <span>MapMates</span>
       </a>
       <div class="app-actions">
-        <span class="user-name" id="userName" aria-live="polite"></span>
-        <a class="button button-secondary" href="/trips.html">My trips</a>
+        <span class="user-name icon-link" id="userName" aria-live="polite">
+          <svg class="icon" aria-hidden="true" focusable="false">
+            <use href="/assets/icons/sprite.svg#user"></use>
+          </svg>
+        </span>
+        <a class="button button-secondary icon-link" href="/trips.html">
+          <svg class="icon" aria-hidden="true" focusable="false">
+            <use href="/assets/icons/sprite.svg#arrow-left"></use>
+          </svg>
+          <span>My trips</span>
+        </a>
       </div>
     </header>
 
@@ -50,7 +64,12 @@
           </div>
 
           <div class="field">
-            <label for="destination">Destination</label>
+            <label for="destination" class="icon-link">
+              <svg class="icon" aria-hidden="true" focusable="false">
+                <use href="/assets/icons/sprite.svg#map-pin"></use>
+              </svg>
+              <span>Destination</span>
+            </label>
             <input
               class="input"
               id="destination"
@@ -66,7 +85,12 @@
 
           <div class="date-row">
             <div class="field">
-              <label for="startDate">Start date</label>
+              <label for="startDate" class="icon-link">
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="/assets/icons/sprite.svg#calendar"></use>
+                </svg>
+                <span>Start date</span>
+              </label>
               <input
                 class="input"
                 id="startDate"
@@ -77,7 +101,12 @@
               <span class="field-error" data-error-for="startDate"></span>
             </div>
             <div class="field">
-              <label for="endDate">End date</label>
+              <label for="endDate" class="icon-link">
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="/assets/icons/sprite.svg#calendar"></use>
+                </svg>
+                <span>End date</span>
+              </label>
               <input
                 class="input"
                 id="endDate"
@@ -93,11 +122,25 @@
             <legend class="field-label">Trip type</legend>
             <label class="type-option">
               <input type="radio" name="type" value="solo" />
+              <svg
+                class="icon type-option-icon"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <use href="/assets/icons/sprite.svg#user"></use>
+              </svg>
               <strong>Solo trip</strong>
               <small>Just for you</small>
             </label>
             <label class="type-option">
               <input type="radio" name="type" value="collaborative" checked />
+              <svg
+                class="icon type-option-icon"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <use href="/assets/icons/sprite.svg#users"></use>
+              </svg>
               <strong>Group trip</strong>
               <small>Plan with friends</small>
             </label>
@@ -109,6 +152,9 @@
             id="createTripButton"
             type="submit"
           >
+            <svg class="icon" aria-hidden="true" focusable="false">
+              <use href="/assets/icons/sprite.svg#plus"></use>
+            </svg>
             Create trip
           </button>
           <p class="message form-status" id="tripStatus" aria-live="polite"></p>

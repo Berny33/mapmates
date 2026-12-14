@@ -4,6 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>MapMates</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="/assets/brand/mapmates-logo.svg"
+    />
     <link rel="stylesheet" href="./css/styles.css" />
   </head>
   <body>
@@ -23,8 +28,16 @@
         <span>MapMates</span>
       </a>
       <nav class="header-nav" aria-label="Main navigation">
-        <a class="nav-link" href="/login.html">Log in</a>
+        <a class="nav-link icon-link" href="/login.html">
+          <svg class="icon" aria-hidden="true" focusable="false">
+            <use href="/assets/icons/sprite.svg#log-in"></use>
+          </svg>
+          <span>Log in</span>
+        </a>
         <a class="button button-secondary header-signup" href="/register.html">
+          <svg class="icon" aria-hidden="true" focusable="false">
+            <use href="/assets/icons/sprite.svg#user-plus"></use>
+          </svg>
           Create account
         </a>
       </nav>
@@ -48,6 +61,9 @@
         </p>
         <a class="button button-primary hero-cta" href="/register.html">
           Start a trip
+          <svg class="icon" aria-hidden="true" focusable="false">
+            <use href="/assets/icons/sprite.svg#arrow-right"></use>
+          </svg>
         </a>
         <p id="homeMessage" class="message" aria-live="polite"></p>
       </section>
