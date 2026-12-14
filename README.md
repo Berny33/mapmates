@@ -11,8 +11,8 @@ Course project for Web Systems Programming (Universidad Autonoma de Aguascalient
 | --- | --- | --- |
 | 1 | Planning: requirements, use cases, ER model, user stories, architecture, security plan, GitHub setup | Done |
 | 2 | US-01 Register, US-02 Log in and out, US-03 Create trip, US-04 List my trips | Done |
-| 3 | Invitation links, place search, proposals, voting, itinerary map, Render deployment and GitHub Actions CI | Implemented; automated E2E tests remain planned |
-| 4 | US-07 Leave trip, US-13 Edit or delete trip, US-14 Remove proposal, vote withdrawal and US-15 iCalendar export | Implemented; release to `main` remains pending |
+| 3 | Invitation links, place search, proposals, voting, itinerary map, Render deployment and GitHub Actions CI | Implemented |
+| 4 | US-07 Leave trip, US-13 Edit or delete trip, US-14 Remove proposal, vote withdrawal and US-15 iCalendar export | Implemented; release target: `v1.0.0` |
 
 ## Stack
 

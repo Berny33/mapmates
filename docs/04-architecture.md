@@ -22,8 +22,8 @@ flowchart LR
 | Passwords | bcrypt (cost factor 12) |
 | Validation | Zod schemas |
 | HTTP hardening | `helmet`, `express-rate-limit` |
-| Tests | Vitest and Supertest (integration), Playwright (E2E) |
-| CI/CD | GitHub Actions (from Sprint 3) |
+| Tests | Vitest and Supertest (integration) |
+| CI/CD | GitHub Actions CI and Render deployment |
 
 The stack is preliminary and can be adjusted during development.
 
@@ -48,7 +48,6 @@ mapmates/
 |   |   |-- utils/         AppError, token generator, ics builder
 |   |-- tests/
 |   |   |-- integration/
-|   |   |-- e2e/
 |-- frontend/              static frontend served as files
 |   |-- css/               shared design tokens, layout and components
 |   |-- js/                ES modules for API and page behavior
@@ -166,9 +165,9 @@ Stack traces and SQL errors are never sent to the client.
 
 Plain HTML, CSS and JavaScript ES modules in `frontend/` are served by Express under the same origin as the API. `frontend/js/api.js` wraps `fetch` with the `/api` base path; protected pages redirect unauthenticated users to login. Shared CSS variables define the dark palette, single accent color, type scale and responsive layout. The trip workspace loads Leaflet from the application's own server and uses OpenStreetMap tiles for itinerary markers.
 
-## 10. Testing and CI/CD (planned)
+## 10. Testing and deployment
 
 - Integration tests (Vitest and Supertest) run against a separate test database and cover success paths, invalid input and access restrictions for each endpoint.
-- E2E tests (Playwright) cover the main flows from Sprint 3.
-- Coverage target: at least 90% at final delivery.
-- GitHub Actions runs the tests on every pull request and deploys from `main` (from Sprint 3).
+- The coverage threshold is at least 80% for statements, branches, functions and lines.
+- GitHub Actions runs lint, typecheck, build and coverage tests on pull requests and pushes to `develop` and `main`; it uploads the coverage report as an artifact.
+- Render deploys the web service from `main`; see the deployment guide for its health check and environment configuration.
