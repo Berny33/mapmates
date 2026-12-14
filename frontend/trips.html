@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MapMates — My trips</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="/assets/brand/mapmates-logo.svg"
+    />
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <div class="ambient ambient-grid" aria-hidden="true"></div>
+    <div class="ambient ambient-glow" aria-hidden="true"></div>
+
+    <header class="app-header">
+      <a class="brand" href="/" aria-label="MapMates home">
+        <img
+          class="brand-logo"
+          src="/assets/brand/mapmates-logo.svg"
+          alt=""
+          aria-hidden="true"
+          width="256"
+          height="256"
+        />
+        <span>MapMates</span>
+      </a>
+      <div class="app-actions">
+        <span class="user-name icon-link" id="userName" aria-live="polite">
+          <svg class="icon" aria-hidden="true" focusable="false">
+            <use href="/assets/icons/sprite.svg#user"></use>
+          </svg>
+        </span>
+        <button class="button button-secondary" id="logoutButton" type="button">
+          <svg class="icon" aria-hidden="true" focusable="false">
+            <use href="/assets/icons/sprite.svg#log-out"></use>
+          </svg>
+          Log out
+        </button>
+      </div>
+    </header>
+
+    <main class="content-shell trips-page">
+      <div class="content-heading">
+        <h1>My trips</h1>
+        <div class="content-actions">
+          <a class="button button-secondary" href="/join.html">
+            <svg class="icon" aria-hidden="true" focusable="false">
+              <use href="/assets/icons/sprite.svg#user-plus"></use>
+            </svg>
+            Join trip
+          </a>
+          <a class="button button-primary" href="/create-trip.html">
+            <svg class="icon" aria-hidden="true" focusable="false">
+              <use href="/assets/icons/sprite.svg#plus"></use>
+            </svg>
+            New trip
+          </a>
+        </div>
+      </div>
+
+      <p
+        class="message dashboard-status"
+        id="tripStatus"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      ></p>
+      <section
+        class="trip-grid"
+        id="tripList"
+        aria-label="Your trips"
+        aria-busy="true"
+      ></section>
+    </main>
+
+    <script type="module" src="./js/trips.js"></script>
+  </body>
+</html>

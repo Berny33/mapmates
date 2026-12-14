@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MapMates — Trip workspace</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="/assets/brand/mapmates-logo.svg"
+    />
+    <link rel="stylesheet" href="./css/styles.css" />
+    <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
+  </head>
+  <body>
+    <div class="ambient ambient-grid" aria-hidden="true"></div>
+    <div class="ambient ambient-glow" aria-hidden="true"></div>
+
+    <header class="app-header">
+      <a class="brand" href="/" aria-label="MapMates home">
+        <img
+          class="brand-logo"
+          src="/assets/brand/mapmates-logo.svg"
+          alt=""
+          aria-hidden="true"
+          width="256"
+          height="256"
+        />
+        <span>MapMates</span>
+      </a>
+      <div class="app-actions">
+        <span class="user-name icon-link" id="userName" aria-live="polite">
+          <svg class="icon" aria-hidden="true" focusable="false">
+            <use href="/assets/icons/sprite.svg#user"></use>
+          </svg>
+        </span>
+        <a class="button button-secondary icon-link" href="/trips.html">
+          <svg class="icon" aria-hidden="true" focusable="false">
+            <use href="/assets/icons/sprite.svg#map-pin"></use>
+          </svg>
+          <span>My trips</span>
+        </a>
+        <button class="button button-secondary" id="logoutButton" type="button">
+          <svg class="icon" aria-hidden="true" focusable="false">
+            <use href="/assets/icons/sprite.svg#log-out"></use>
+          </svg>
+          Log out
+        </button>
+      </div>
+    </header>
+
+    <main class="content-shell trip-workspace">
+      <a class="back-link icon-link" href="/trips.html">
+        <svg class="icon" aria-hidden="true" focusable="false">
+          <use href="/assets/icons/sprite.svg#arrow-left"></use>
+        </svg>
+        <span>My trips</span>
+      </a>
+      <section class="trip-workspace-heading" aria-labelledby="tripName">
+        <p class="eyebrow">Trip workspace</p>
+        <h1 id="tripName">Loading trip…</h1>
+        <p id="tripSummary" class="trip-summary"></p>
+        <p id="tripPageStatus" class="message" aria-live="polite"></p>
+      </section>
+
+      <section
+        class="form-card trip-management-card"
+        id="tripManagement"
+        aria-labelledby="tripManagementHeading"
+        hidden
+      >
+        <h2 id="tripManagementHeading">Manage trip</h2>
+        <p>Update the trip details or permanently delete this trip.</p>
+        <form id="tripEditForm" class="trip-form" novalidate>
+          <div class="field">
+            <label for="editTripName">Trip name</label>
+            <input
+              class="input"
+              id="editTripName"
+              name="name"
+              type="text"
+              maxlength="100"
+              required
+            />
+            <span class="field-error" data-trip-error-for="name"></span>
+          </div>
+          <div class="field">
+            <label for="editTripDestination" class="icon-link">
+              <svg class="icon" aria-hidden="true" focusable="false">
+                <use href="/assets/icons/sprite.svg#map-pin"></use>
+              </svg>
+              <span>Destination</span>
+            </label>
+            <input
+              class="input"
+              id="editTripDestination"
+              name="destination"
+              type="text"
+              maxlength="100"
+              required
+            />
+            <span class="field-error" data-trip-error-for="destination"></span>
+          </div>
+          <div class="date-row">
+            <div class="field">
+              <label for="editTripStartDate" class="icon-link">
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="/assets/icons/sprite.svg#calendar"></use>
+                </svg>
+                <span>Start date</span>
+              </label>
+              <input
+                class="input"
+                id="editTripStartDate"
+                name="startDate"
+                type="date"
+                required
+              />
+              <span class="field-error" data-trip-error-for="startDate"></span>
+            </div>
+            <div class="field">
+              <label for="editTripEndDate" class="icon-link">
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="/assets/icons/sprite.svg#calendar"></use>
+                </svg>
+                <span>End date</span>
+              </label>
+              <input
+                class="input"
+                id="editTripEndDate"
+                name="endDate"
+                type="date"
+                required
+              />
+              <span class="field-error" data-trip-error-for="endDate"></span>
+            </div>
+          </div>
+          <button
+            class="button button-primary"
+            id="saveTripButton"
+            type="submit"
+          >
+            <svg class="icon" aria-hidden="true" focusable="false">
+              <use href="/assets/icons/sprite.svg#edit"></use>
+            </svg>
+            Save changes
+          </button>
+          <p class="message" id="tripEditStatus" aria-live="polite"></p>
+        </form>
+        <div class="trip-management-actions">
+          <button
+            class="button button-secondary"
+            id="deleteTripButton"
+            type="button"
+          >
+            <svg class="icon" aria-hidden="true" focusable="false">
+              <use href="/assets/icons/sprite.svg#trash"></use>
+            </svg>
+            Delete trip
+          </button>
+          <p class="message" id="deleteTripStatus" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section
+        class="form-card trip-management-card"
+        id="leaveTripSection"
+        aria-labelledby="leaveTripHeading"
+        hidden
+      >
+        <h2 id="leaveTripHeading">Leave trip</h2>
+        <p>
+          Leaving removes your membership and votes on open proposals. Your
+          proposals will remain in the trip.
+        </p>
+        <button
+          class="button button-secondary"
+          id="leaveTripButton"
+          type="button"
+        >
+          <svg class="icon" aria-hidden="true" focusable="false">
+            <use href="/assets/icons/sprite.svg#log-out"></use>
+          </svg>
+          Leave trip
+        </button>
+        <p class="message" id="leaveTripStatus" aria-live="polite"></p>
+      </section>
+
+      <section
+        class="proposal-result"
+        id="proposalResult"
+        aria-live="polite"
+        hidden
+      ></section>
+
+      <section
+        class="proposals-section"
+        id="proposalsSection"
+        aria-labelledby="proposalsHeading"
+        hidden
+      >
+        <h2 id="proposalsHeading">Proposals</h2>
+        <p class="proposals-description">
+          Review the proposals, their status, voting time and current votes.
+        </p>
+        <p class="message" id="proposalsStatus" aria-live="polite"></p>
+        <ol class="proposal-feed" id="proposalFeed"></ol>
+      </section>
+
+      <section
+        class="itinerary-section"
+        id="itinerarySection"
+        aria-labelledby="itineraryHeading"
+        hidden
+      >
+        <h2 id="itineraryHeading">Approved activities</h2>
+        <a class="button button-secondary" id="exportItineraryLink" download
+          ><svg class="icon" aria-hidden="true" focusable="false">
+            <use href="/assets/icons/sprite.svg#download"></use>
+          </svg>
+          Export itinerary (.ics)</a
+        >
+        <p class="message" id="itineraryStatus" aria-live="polite"></p>
+        <div
+          class="empty-state itinerary-empty-state"
+          id="itineraryEmptyState"
+          hidden
+        >
+          <svg
+            class="icon empty-state-icon"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <use href="/assets/icons/sprite.svg#map-pin"></use>
+          </svg>
+          <h3>No approved activities yet</h3>
+          <p>Approved proposals will appear here with their map locations.</p>
+        </div>
+        <div class="itinerary-map-controls">
+          <label for="itineraryDayFilter" class="icon-link">
+            <svg class="icon" aria-hidden="true" focusable="false">
+              <use href="/assets/icons/sprite.svg#calendar"></use>
+            </svg>
+            <span>Filter by day</span>
+          </label>
+          <select class="input" id="itineraryDayFilter">
+            <option value="">All days</option>
+          </select>
+        </div>
+        <div
+          class="itinerary-map"
+          id="itineraryMap"
+          aria-label="Map of approved itinerary activities"
+        ></div>
+        <ol class="approved-activities" id="approvedActivities"></ol>
+      </section>
+
+      <section
+        class="form-card proposal-form-card"
+        id="proposalWorkspace"
+        aria-labelledby="proposalHeading"
+        hidden
+      >
+        <h2 id="proposalHeading">Propose an activity</h2>
+        <p>Search for a place, choose it, and add the activity details.</p>
+
+        <section class="place-search" aria-labelledby="placeSearchHeading">
+          <h3 id="placeSearchHeading">Find a place</h3>
+          <form id="placeSearchForm" class="place-search-form" novalidate>
+            <div class="field">
+              <label for="placeSearchInput">Place name</label>
+              <input
+                class="input"
+                id="placeSearchInput"
+                name="q"
+                type="search"
+                minlength="2"
+                maxlength="100"
+                autocomplete="off"
+                required
+              />
+            </div>
+            <button
+              class="button button-secondary"
+              id="searchPlacesButton"
+              type="submit"
+            >
+              <svg class="icon" aria-hidden="true" focusable="false">
+                <use href="/assets/icons/sprite.svg#search"></use>
+              </svg>
+              Search
+            </button>
+          </form>
+          <p class="message" id="placeSearchStatus" aria-live="polite"></p>
+          <ul
+            class="place-results"
+            id="placeResults"
+            aria-label="Place search results"
+          ></ul>
+          <p class="place-search-attribution">
+            Search powered by
+            <a href="https://www.geoapify.com/">Geoapify</a>
+          </p>
+          <p class="selected-place" id="selectedPlace" aria-live="polite"></p>
+        </section>
+
+        <form id="proposalForm" class="proposal-form" novalidate>
+          <fieldset
+            class="field category-field"
+            aria-describedby="categoryError"
+          >
+            <legend class="field-label">Category</legend>
+            <div class="category-options">
+              <label class="category-option">
+                <input type="radio" name="category" value="food" required />
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="/assets/icons/sprite.svg#utensils"></use>
+                </svg>
+                <span>Food</span>
+              </label>
+              <label class="category-option">
+                <input type="radio" name="category" value="sightseeing" />
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="/assets/icons/sprite.svg#landmark"></use>
+                </svg>
+                <span>Sightseeing</span>
+              </label>
+              <label class="category-option">
+                <input type="radio" name="category" value="culture" />
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="/assets/icons/sprite.svg#museum"></use>
+                </svg>
+                <span>Culture</span>
+              </label>
+              <label class="category-option">
+                <input type="radio" name="category" value="nature" />
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="/assets/icons/sprite.svg#leaf"></use>
+                </svg>
+                <span>Nature</span>
+              </label>
+              <label class="category-option">
+                <input type="radio" name="category" value="nightlife" />
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="/assets/icons/sprite.svg#moon"></use>
+                </svg>
+                <span>Nightlife</span>
+              </label>
+              <label class="category-option">
+                <input type="radio" name="category" value="shopping" />
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="/assets/icons/sprite.svg#shopping-bag"></use>
+                </svg>
+                <span>Shopping</span>
+              </label>
+              <label class="category-option">
+                <input type="radio" name="category" value="transport" />
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="/assets/icons/sprite.svg#bus"></use>
+                </svg>
+                <span>Transport</span>
+              </label>
+              <label class="category-option">
+                <input type="radio" name="category" value="other" />
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="/assets/icons/sprite.svg#compass"></use>
+                </svg>
+                <span>Other</span>
+              </label>
+            </div>
+            <span
+              class="field-error"
+              id="categoryError"
+              data-error-for="category"
+            ></span>
+          </fieldset>
+
+          <div class="field">
+            <label for="proposalDay" class="icon-link">
+              <svg class="icon" aria-hidden="true" focusable="false">
+                <use href="/assets/icons/sprite.svg#calendar"></use>
+              </svg>
+              <span>Day</span>
+            </label>
+            <input
+              class="input"
+              id="proposalDay"
+              name="day"
+              type="date"
+              required
+            />
+            <span class="field-error" data-error-for="day"></span>
+          </div>
+
+          <div class="date-row">
+            <div class="field">
+              <label for="startTime" class="icon-link">
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="/assets/icons/sprite.svg#clock"></use>
+                </svg>
+                <span>Start time</span>
+              </label>
+              <input
+                class="input"
+                id="startTime"
+                name="startTime"
+                type="time"
+                required
+              />
+              <span class="field-error" data-error-for="startTime"></span>
+            </div>
+            <div class="field">
+              <label for="endTime" class="icon-link">
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="/assets/icons/sprite.svg#clock"></use>
+                </svg>
+                <span>End time</span>
+              </label>
+              <input
+                class="input"
+                id="endTime"
+                name="endTime"
+                type="time"
+                required
+              />
+              <span class="field-error" data-error-for="endTime"></span>
+            </div>
+          </div>
+
+          <div class="field proposal-note-field">
+            <label for="proposalNote"
+              >Note
+              <span class="form-hint"
+                >(optional, 280 characters max)</span
+              ></label
+            >
+            <textarea
+              class="input proposal-note"
+              id="proposalNote"
+              name="note"
+              maxlength="280"
+            ></textarea>
+            <span class="field-error" data-error-for="note"></span>
+          </div>
+
+          <div class="field voting-duration-field">
+            <label for="votingDurationHours" class="icon-link">
+              <svg class="icon" aria-hidden="true" focusable="false">
+                <use href="/assets/icons/sprite.svg#clock"></use>
+              </svg>
+              <span>Voting duration</span>
+            </label>
+            <div class="duration-input">
+              <input
+                class="input"
+                id="votingDurationHours"
+                name="votingDurationHours"
+                type="number"
+                min="1"
+                max="72"
+                step="1"
+                value="24"
+                required
+              />
+              <span>hours</span>
+            </div>
+            <span class="field-hint">Choose between 1 and 72 hours.</span>
+            <span
+              class="field-error"
+              data-error-for="votingDurationHours"
+            ></span>
+          </div>
+
+          <button
+            class="button button-primary"
+            id="createProposalButton"
+            type="submit"
+          >
+            <svg class="icon" aria-hidden="true" focusable="false">
+              <use href="/assets/icons/sprite.svg#plus"></use>
+            </svg>
+            Create proposal
+          </button>
+          <p class="message" id="proposalStatus" aria-live="polite"></p>
+        </form>
+      </section>
+    </main>
+
+    <script src="/vendor/leaflet/leaflet.js"></script>
+    <script type="module" src="./js/trip.js"></script>
+  </body>
+</html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MapMates</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="/assets/brand/mapmates-logo.svg"
+    />
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <div class="ambient ambient-grid" aria-hidden="true"></div>
+    <div class="ambient ambient-glow" aria-hidden="true"></div>
+
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="MapMates home">
+        <img
+          class="brand-logo"
+          src="/assets/brand/mapmates-logo.svg"
+          alt=""
+          aria-hidden="true"
+          width="256"
+          height="256"
+        />
+        <span>MapMates</span>
+      </a>
+      <nav class="header-nav" aria-label="Main navigation">
+        <a class="nav-link icon-link" href="/login.html">
+          <svg class="icon" aria-hidden="true" focusable="false">
+            <use href="/assets/icons/sprite.svg#log-in"></use>
+          </svg>
+          <span>Log in</span>
+        </a>
+        <a class="button button-secondary header-signup" href="/register.html">
+          <svg class="icon" aria-hidden="true" focusable="false">
+            <use href="/assets/icons/sprite.svg#user-plus"></use>
+          </svg>
+          Create account
+        </a>
+      </nav>
+    </header>
+
+    <main class="home-main">
+      <div class="route-art" aria-hidden="true">
+        <svg viewBox="0 0 1440 760" preserveAspectRatio="none">
+          <path d="M80 490C310 400 430 280 670 330S1030 500 1360 290" />
+          <path d="M110 245C360 170 520 470 810 400S1130 230 1380 385" />
+          <path d="M260 660C490 570 650 500 890 535S1170 660 1370 565" />
+        </svg>
+      </div>
+
+      <section class="home-hero" aria-labelledby="home-title">
+        <p class="eyebrow">Make every journey yours</p>
+        <h1 id="home-title">Plan trips together.<br />Or alone.</h1>
+        <p class="hero-copy">
+          Collaborative itineraries, shared pins, and effortless journeys in
+          real time.
+        </p>
+        <a class="button button-primary hero-cta" href="/register.html">
+          Start a trip
+          <svg class="icon" aria-hidden="true" focusable="false">
+            <use href="/assets/icons/sprite.svg#arrow-right"></use>
+          </svg>
+        </a>
+        <p id="homeMessage" class="message" aria-live="polite"></p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>© 2026 MapMates. Infinite journeys together.</span>
+      <nav aria-label="Footer navigation">
+        <a href="/login.html">Log in</a>
+        <a href="/register.html">Create account</a>
+      </nav>
+    </footer>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
