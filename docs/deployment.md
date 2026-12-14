@@ -19,15 +19,15 @@ The repository root contains `render.yaml`. It defines:
 - A start command that runs database migrations before starting the web server.
 - `/api/health` as the deployment health check.
 
-The Blueprint targets `develop`, the current integration branch. Use `main` for
-the stable deployment after a release is ready.
+The production web service deploys from `main`. Keep `render.yaml` and the
+Render Blueprint in sync with this stable deployment branch.
 
 ## Create resources with a Blueprint
 
-1. Push the repository to GitHub and ensure `develop` includes `render.yaml`.
+1. Push the repository to GitHub and ensure `main` includes `render.yaml`.
 2. In the Render Dashboard, choose **New +**, then **Blueprint**.
 3. Connect the `Berny33/mapmates` repository if it is not connected yet.
-4. Choose the `develop` branch and select the repository root as the Blueprint
+4. Choose the `main` branch and select the repository root as the Blueprint
    file location.
 5. Review the proposed web service and PostgreSQL database. Both should use the
    Ohio region and the Free plan.
@@ -58,7 +58,8 @@ In the service's **Settings** page, configure:
 | Setting | Value |
 | --- | --- |
 | Runtime | Node |
-| Branch | `develop` until a stable release is ready; then use `main` |
+| Branch | `main` |
+| Auto-Deploy | `After CI Checks Pass` |
 | Root Directory | Leave empty |
 | Build Command | `npm ci --include=dev && npm run build && npm prune --omit=dev` |
 | Start Command | `npm run migrate && npm start` |

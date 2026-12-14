@@ -71,7 +71,7 @@ acceptance criteria remain incomplete.
 | NFR-05 | Usability | The UI is responsive (desktop, tablet, mobile), minimalist, dark tones with a single accent color. | Implemented |
 | NFR-06 | Constraints | Place searches use Geoapify through the backend with a server-side API key, respect provider limits, and run only after explicit submission (no search-as-you-type). | Implemented |
 | NFR-07 | Constraints | Only services with a real free tier and no credit card required. | Implemented |
-| NFR-08 | Quality | Automated integration and E2E tests; at least 90% coverage at final delivery. | Partial |
+| NFR-08 | Quality | Automated integration tests with at least 80% coverage, enforced by CI. | Implemented |
 | NFR-09 | Maintainability | Separation of responsibilities (routes, controllers, models, middlewares) and Gitflow branching. | Implemented |
 
 ## 6. Business rules

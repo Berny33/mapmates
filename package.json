@@ -1,6 +1,6 @@
 {
   "name": "mapmates",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Web platform to plan trips together or alone: propose places and activities, vote on them and see the resulting itinerary day by day on an interactive map.",
   "type": "module",
